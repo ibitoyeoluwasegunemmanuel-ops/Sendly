@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sendly Admin — Control Center</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,400;0,500&family=Syne:wght@700;800;900&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#07090F;--surface:#0C1018;--card:#111722;--border:#1A2538;--border2:#243044;
+  --text:#E2EEFF;--text2:#8BA3C7;--text3:#3F5573;
+  --blue:#1A6FFF;--blue-s:rgba(26,111,255,.12);--blue-g:linear-gradient(135deg,#1A6FFF,#5299FF);
+  --green:#00C48C;--green-s:rgba(0,196,140,.1);
+  --red:#FF3B5C;--red-s:rgba(255,59,92,.1);
+  --orange:#FF9500;--orange-s:rgba(255,149,0,.1);
+  --yellow:#FFD60A;--yellow-s:rgba(255,214,10,.1);
+  --purple:#8B5CF6;--purple-s:rgba(139,92,246,.1);
+  --cyan:#22D3EE;
+  --r:12px;--rs:8px;
+  --shadow:0 2px 12px rgba(0,0,0,.5);
+  --shadowlg:0 8px 40px rgba(0,0,0,.7);
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;overflow:hidden}
+
+/* SIDEBAR */
+.sb{width:232px;min-width:232px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;height:100vh;position:fixed;left:0;top:0;z-index:100}
+.sb-logo{padding:24px 18px 18px;border-bottom:1px solid var(--border)}
+.sb-logo-row{display:flex;align-items:center;gap:10px}
+.sb-logo-icon{width:34px;height:34px;background:var(--blue-g);border-radius:9px;display:flex;align-items:center;justify-content:center}
+.sb-logo-icon svg{width:18px;height:18px}
+.sb-logo-name{font-family:'Syne',sans-serif;font-weight:900;font-size:17px}
+.sb-logo-name em{color:var(--blue);font-style:normal}
+.sb-logo-pill{font-size:9px;font-weight:800;background:var(--red);color:#fff;padding:2px 6px;border-radius:4px;letter-spacing:.8px;margin-top:1px}
+.sb-sect{padding:16px 14px 5px;font-size:9px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px}
+.sb-item{display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:9px;margin:1px 6px;cursor:pointer;color:var(--text2);font-size:13px;font-weight:500;transition:all .15s;border:1px solid transparent;position:relative}
+.sb-item:hover{background:rgba(255,255,255,.03);color:var(--text)}
+.sb-item.on{background:var(--blue-s);color:var(--blue);border-color:rgba(26,111,255,.18);font-weight:700}
+.sb-ic{width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.sb-item.on .sb-ic{background:rgba(26,111,255,.15)}
+.sb-bdg{margin-left:auto;font-size:10px;font-weight:800;padding:2px 7px;border-radius:20px;min-width:18px;text-align:center}
+.bdg-red{background:var(--red);color:#fff}
+.bdg-org{background:var(--orange);color:#fff}
+.bdg-blu{background:var(--blue);color:#fff}
+.bdg-yel{background:var(--yellow);color:#000}
+.sb-foot{margin-top:auto;padding:14px;border-top:1px solid var(--border)}
+.sb-admin{display:flex;align-items:center;gap:9px;background:var(--card);border-radius:var(--rs);padding:10px 11px;border:1px solid var(--border)}
+.sb-av{width:34px;height:34px;border-radius:9px;background:var(--blue-g);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0}
+.sb-aname{font-size:13px;font-weight:700;line-height:1.3}
+.sb-arole{font-size:10px;color:var(--purple);font-weight:600}
+.sb-live{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:700;color:var(--green);padding:5px 10px;background:var(--green-s);border-radius:6px;margin-bottom:10px}
+.sb-live span{width:6px;height:6px;background:var(--green);border-radius:50%;animation:pulse 2s infinite}
+
+/* MAIN */
+.main{margin-left:232px;flex:1;display:flex;flex-direction:column;height:100vh;overflow:hidden}
+.topbar{padding:0 26px;height:56px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:14px;flex-shrink:0}
+.tb-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;min-width:140px}
+.tb-search{flex:1;max-width:340px;position:relative}
+.tb-search input{width:100%;background:var(--card);border:1px solid var(--border);border-radius:9px;padding:8px 12px 8px 36px;font-size:13px;color:var(--text);font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s}
+.tb-search input:focus{border-color:var(--blue)}
+.tb-search .sico{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:13px}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.tb-ico{width:36px;height:36px;border-radius:9px;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text2);transition:all .15s;position:relative;flex-shrink:0}
+.tb-ico:hover{border-color:var(--border2);color:var(--text)}
+.notif-dot{position:absolute;top:7px;right:7px;width:7px;height:7px;background:var(--red);border-radius:50%;border:1.5px solid var(--surface)}
+
+/* CONTENT */
+.content{flex:1;overflow-y:auto;padding:22px 26px;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+.page{display:none}.page.on{display:block}
+
+/* KPI CARDS */
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:18px;position:relative;overflow:hidden;cursor:default;transition:border-color .2s}
+.kpi:hover{border-color:var(--border2)}
+.kpi-lbl{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.8px;margin-bottom:7px}
+.kpi-val{font-family:'Syne',sans-serif;font-size:26px;font-weight:900;line-height:1;margin-bottom:7px}
+.kpi-delta{font-size:11px;font-weight:600}
+.kpi-delta.up{color:var(--green)}.kpi-delta.dn{color:var(--red)}.kpi-delta.ne{color:var(--text3)}
+.kpi-ico{position:absolute;top:16px;right:16px;font-size:22px;opacity:.7}
+
+/* 2-COL / 3-COL GRIDS */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:16px}
+.grid-asym{display:grid;grid-template-columns:1fr 300px;gap:16px;margin-bottom:16px}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:16px}
+.card-hdr{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border)}
+.card-title{font-size:13px;font-weight:700}
+.card-sub{font-size:11px;color:var(--text3);margin-top:1px}
+
+/* TABLES */
+table{width:100%;border-collapse:collapse}
+thead th{padding:9px 14px;text-align:left;font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;background:var(--surface);border-bottom:1px solid var(--border);white-space:nowrap}
+tbody tr{border-bottom:1px solid var(--border);transition:background .1s;cursor:pointer}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:rgba(255,255,255,.015)}
+td{padding:11px 14px;font-size:13px;color:var(--text2);vertical-align:middle}
+td b{color:var(--text);font-weight:600}
+.mono{font-family:'DM Mono',monospace;font-size:11px;color:var(--text3)}
+
+/* BADGES */
+.bdg{display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:5px;font-size:10px;font-weight:700;white-space:nowrap}
+.bdg-g{background:var(--green-s);color:var(--green)}
+.bdg-r{background:var(--red-s);color:var(--red)}
+.bdg-o{background:var(--orange-s);color:var(--orange)}
+.bdg-b{background:var(--blue-s);color:var(--blue)}
+.bdg-p{background:var(--purple-s);color:var(--purple)}
+.bdg-y{background:var(--yellow-s);color:var(--yellow)}
+.bdg-n{background:rgba(255,255,255,.06);color:var(--text3)}
+
+/* AVATARS */
+.av{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0;color:#fff}
+.av-b{background:linear-gradient(135deg,#1A6FFF,#5299FF)}
+.av-g{background:linear-gradient(135deg,#00C48C,#00E6A5)}
+.av-r{background:linear-gradient(135deg,#FF3B5C,#FF6B7A)}
+.av-o{background:linear-gradient(135deg,#FF9500,#FFB340)}
+.av-p{background:linear-gradient(135deg,#8B5CF6,#A78BFA)}
+.urow{display:flex;align-items:center;gap:9px}
+.uname{font-size:13px;font-weight:600;color:var(--text)}
+.usub{font-size:10px;color:var(--text3);font-family:'DM Mono',monospace}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:7px 13px;border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;transition:all .15s;border:none;font-family:'DM Sans',sans-serif;white-space:nowrap}
+.btn-xs{padding:4px 9px;font-size:11px;border-radius:5px}
+.btn-p{background:var(--blue);color:#fff}.btn-p:hover{background:#1560E8}
+.btn-g{background:var(--green-s);color:var(--green);border:1px solid rgba(0,196,140,.2)}
+.btn-r{background:var(--red-s);color:var(--red);border:1px solid rgba(255,59,92,.2)}
+.btn-o{background:var(--orange-s);color:var(--orange);border:1px solid rgba(255,149,0,.2)}
+.btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border)}.btn-ghost:hover{border-color:var(--border2);color:var(--text)}
+
+/* FILTER BAR */
+.fbar{display:flex;align-items:center;gap:7px;padding:12px 16px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.fc{padding:5px 11px;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;border:1px solid var(--border);color:var(--text2);transition:all .15s;background:transparent}
+.fc:hover{border-color:var(--border2);color:var(--text)}
+.fc.on{background:var(--blue-s);border-color:rgba(26,111,255,.25);color:var(--blue)}
+.fspc{flex:1}
+
+/* PAGINATION */
+.pgn{padding:12px 16px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.pgn-info{font-size:11px;color:var(--text3)}
+.pgn-btns{display:flex;gap:5px}
+
+/* FORM */
+.fg{margin-bottom:13px}
+.fl{font-size:11px;font-weight:700;color:var(--text2);margin-bottom:5px;display:block;letter-spacing:.3px;text-transform:uppercase}
+.fi{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:var(--rs);padding:9px 12px;font-size:13px;color:var(--text);font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s}
+.fi:focus{border-color:var(--blue)}
+select.fi{appearance:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'%3E%3Cpath stroke='%238BA3C7' stroke-width='1.5' d='M1 1l4 4 4-4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;padding-right:28px}
+textarea.fi{resize:vertical;min-height:80px}
+
+/* MODAL */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;align-items:center;justify-content:center;backdrop-filter:blur(5px)}
+.overlay.on{display:flex}
+.modal{background:var(--card);border-radius:16px;border:1px solid var(--border2);width:100%;max-width:500px;max-height:88vh;overflow-y:auto;box-shadow:var(--shadowlg);animation:mIn .2s ease}
+@keyframes mIn{from{opacity:0;transform:scale(.95) translateY(16px)}}
+.mhdr{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 14px;border-bottom:1px solid var(--border)}
+.mtitle{font-family:'Syne',sans-serif;font-size:16px;font-weight:800}
+.mclose{width:30px;height:30px;border-radius:7px;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text2);font-size:16px;transition:all .15s}
+.mclose:hover{background:var(--border);color:var(--text)}
+.mbody{padding:18px 20px}
+.mfoot{padding:12px 20px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end}
+
+/* BAR CHART */
+.bars{display:flex;align-items:flex-end;gap:5px;height:120px;padding:0 2px}
+.bar{flex:1;border-radius:4px 4px 0 0;position:relative;cursor:pointer;transition:opacity .15s;min-width:0}
+.bar:hover{opacity:.75}
+.bar-tt{display:none;position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--card);border:1px solid var(--border2);color:var(--text);font-size:10px;font-weight:700;padding:4px 8px;border-radius:5px;white-space:nowrap;z-index:10;pointer-events:none}
+.bar:hover .bar-tt{display:block}
+.bar-lbls{display:flex;gap:5px;padding:5px 2px 0;font-size:9px;color:var(--text3);font-weight:600}
+.bar-lbls span{flex:1;text-align:center;min-width:0}
+
+/* FLAG CARDS */
+.flag-card{background:var(--card);border-radius:var(--r);border:1px solid var(--border);padding:14px;margin-bottom:10px;display:flex;gap:12px;align-items:flex-start;cursor:pointer;transition:border-color .2s}
+.flag-card:hover{border-color:var(--border2)}
+.flag-card.critical{border-left:3px solid var(--red)}
+.flag-card.high{border-left:3px solid var(--orange)}
+.flag-card.medium{border-left:3px solid var(--yellow)}
+.flag-card.low{border-left:3px solid var(--blue)}
+.fic{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.fmeta{flex:1;min-width:0}
+.ftitle{font-size:13px;font-weight:700;margin-bottom:3px}
+.fdesc{font-size:11px;color:var(--text2);line-height:1.55;margin-bottom:5px}
+.ffoot{font-size:10px;color:var(--text3);display:flex;gap:8px;flex-wrap:wrap}
+.factions{display:flex;gap:5px;flex-shrink:0;flex-direction:column}
+
+/* KYC GRID */
+.kyc-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.kyc-card{background:var(--card);border-radius:var(--r);border:1px solid var(--border);overflow:hidden}
+.kyc-hdr{padding:12px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:9px}
+.kyc-body{padding:14px}
+.kyc-docs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.kyc-doc{background:var(--surface);border:1px solid var(--border);border-radius:var(--rs);aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;font-size:36px;position:relative;overflow:hidden}
+.doc-lbl{position:absolute;bottom:6px;left:6px;background:rgba(0,0,0,.75);color:#fff;font-size:9px;font-weight:700;padding:2px 7px;border-radius:4px;letter-spacing:.5px}
+.face-bar{display:flex;align-items:center;gap:10px;border-radius:var(--rs);padding:10px 12px;margin-bottom:12px}
+.face-score{font-family:'Syne',sans-serif;font-size:24px;font-weight:900}
+.kf{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px}
+.kf:last-child{border-bottom:none}
+.kk{color:var(--text3)}.kv{font-weight:600;color:var(--text);font-family:'DM Mono',monospace;font-size:11px}
+.kyc-acts{display:flex;gap:7px;margin-top:12px}
+.kyc-acts .btn{flex:1;justify-content:center}
+
+/* PROGRESS */
+.pbar{height:5px;background:var(--border);border-radius:3px;overflow:hidden;margin:3px 0}
+.pfill{height:100%;border-radius:3px;transition:width .6s}
+
+/* TOAST */
+#toast-wrap{position:fixed;top:18px;right:18px;z-index:999;display:flex;flex-direction:column;gap:7px}
+.toast{display:flex;align-items:center;gap:9px;background:var(--card);border:1px solid var(--border2);border-radius:10px;padding:11px 14px;font-size:13px;font-weight:600;box-shadow:var(--shadowlg);animation:tIn .2s ease;min-width:240px}
+@keyframes tIn{from{opacity:0;transform:translateX(16px)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* MISC */
+.divider{height:1px;background:var(--border);margin:14px 0}
+.info-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px}
+.info-row:last-child{border-bottom:none}
+.info-row .lbl{color:var(--text2)}
+.info-row .val{font-weight:600;color:var(--text);text-align:right;max-width:60%}
+.section-empty{text-align:center;padding:48px 20px;color:var(--text3)}
+.section-empty .ico{font-size:40px;margin-bottom:12px}
+</style>
+</head>
+<body>
+
+<!-- ══ SIDEBAR ══ -->
+<aside class="sb">
+  <div class="sb-logo">
+    <div class="sb-logo-row">
+      <div class="sb-logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </div>
+      <div>
+        <div class="sb-logo-name">Send<em>ly</em></div>
+        <div class="sb-logo-pill">ADMIN</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sb-sect">Overview</div>
+  <div class="sb-item on" onclick="gotoPage('dashboard',this)"><div class="sb-ic">📊</div>Dashboard</div>
+  <div class="sb-item" onclick="gotoPage('analytics',this)"><div class="sb-ic">📈</div>Analytics</div>
+
+  <div class="sb-sect">Users</div>
+  <div class="sb-item" onclick="gotoPage('users',this)"><div class="sb-ic">👥</div>All Users<span class="sb-bdg bdg-blu">12.4k</span></div>
+  <div class="sb-item" onclick="gotoPage('kyc',this)"><div class="sb-ic">🪪</div>KYC Review<span class="sb-bdg bdg-red">23</span></div>
+  <div class="sb-item" onclick="gotoPage('businesses',this)"><div class="sb-ic">🏢</div>Businesses</div>
+
+  <div class="sb-sect">Finance</div>
+  <div class="sb-item" onclick="gotoPage('transactions',this)"><div class="sb-ic">💸</div>Transactions</div>
+  <div class="sb-item" onclick="gotoPage('loans',this)"><div class="sb-ic">🏦</div>Loans<span class="sb-bdg bdg-yel">7</span></div>
+  <div class="sb-item" onclick="gotoPage('disputes',this)"><div class="sb-ic">⚠️</div>Disputes<span class="sb-bdg bdg-red">14</span></div>
+
+  <div class="sb-sect">Compliance</div>
+  <div class="sb-item" onclick="gotoPage('aml',this)"><div class="sb-ic">🛡️</div>AML Flags<span class="sb-bdg bdg-red">6</span></div>
+  <div class="sb-item" onclick="gotoPage('audit',this)"><div class="sb-ic">📋</div>Audit Log</div>
+
+  <div class="sb-sect">System</div>
+  <div class="sb-item" onclick="gotoPage('giftcards',this)"><div class="sb-ic">🎁</div>Gift Cards<span class="sb-bdg bdg-org">3</span></div>
+  <div class="sb-item" onclick="gotoPage('staff',this)"><div class="sb-ic">👤</div>Admin Staff</div>
+  <div class="sb-item" onclick="gotoPage('config',this)"><div class="sb-ic">⚙️</div>Config</div>
+
+  <div class="sb-foot">
+    <div class="sb-live"><span></span> All Systems Live</div>
+    <div class="sb-admin">
+      <div class="sb-av">CE</div>
+      <div><div class="sb-aname">Chidi Emmanuel</div><div class="sb-arole">Chief Executive</div></div>
+    </div>
+  </div>
+</aside>
+
+<!-- ══ MAIN ══ -->
+<main class="main">
+  <div class="topbar">
+    <div class="tb-title" id="pageTitle">Dashboard</div>
+    <div class="tb-search">
+      <span class="sico">🔍</span>
+      <input type="text" placeholder="Search users, transactions, refs…" oninput="globalSearch(this.value)" id="globalSearchInput">
+    </div>
+    <div class="tb-right">
+      <div class="tb-ico" onclick="toast('📢','No new critical alerts')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <div class="notif-dot"></div>
+      </div>
+      <div class="tb-ico" onclick="toast('📤','Exporting data…')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;background:var(--green-s);border:1px solid rgba(0,196,140,.2);border-radius:7px;padding:5px 11px;font-size:11px;font-weight:700;color:var(--green)">
+        <span style="width:6px;height:6px;background:var(--green);border-radius:50%;animation:pulse 2s infinite;display:inline-block"></span>
+        Live
+      </div>
+    </div>
+  </div>
+
+  <div class="content">
+
+  <!-- ═══ DASHBOARD ═══ -->
+  <div class="page on" id="pg-dashboard">
+    <div class="kpi-row">
+      <div class="kpi"><div class="kpi-lbl">Total Users</div><div class="kpi-val" style="color:var(--blue)">12,438</div><div class="kpi-delta up">↑ 8.2% this month</div><div class="kpi-ico">👥</div></div>
+      <div class="kpi"><div class="kpi-lbl">Monthly Volume</div><div class="kpi-val" style="color:var(--green)">₦2.4B</div><div class="kpi-delta up">↑ 14.5% vs last month</div><div class="kpi-ico">💰</div></div>
+      <div class="kpi"><div class="kpi-lbl">Pending KYC</div><div class="kpi-val" style="color:var(--orange)">23</div><div class="kpi-delta ne">Avg wait: 4.2 hrs</div><div class="kpi-ico">🪪</div></div>
+      <div class="kpi"><div class="kpi-lbl">Open AML Flags</div><div class="kpi-val" style="color:var(--red)">6</div><div class="kpi-delta dn">2 critical — review now</div><div class="kpi-ico">🚨</div></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <div class="card-hdr"><div><div class="card-title">Transaction Volume</div><div class="card-sub">Last 12 months · ₦ billion</div></div><div style="display:flex;gap:5px" id="volBtns"><button class="btn btn-xs btn-p" onclick="renderVol(12,this)">12M</button><button class="btn btn-xs btn-ghost" onclick="renderVol(6,this)">6M</button><button class="btn btn-xs btn-ghost" onclick="renderVol(3,this)">3M</button></div></div>
+        <div style="padding:14px 16px 10px"><div class="bars" id="volChart"></div><div class="bar-lbls" id="volLabels"></div></div>
+      </div>
+      <div class="card">
+        <div class="card-hdr"><div class="card-title">Today at a Glance</div><div style="font-size:11px;color:var(--text3)" id="todayDate"></div></div>
+        <div id="glanceRows"></div>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <div class="card-hdr"><div class="card-title">Recent Transactions</div><button class="btn btn-xs btn-ghost" onclick="gotoPage('transactions',document.querySelectorAll('.sb-item')[8])">View All →</button></div>
+        <table><thead><tr><th>User</th><th>Amount</th><th>Type</th><th>Status</th></tr></thead><tbody id="dashTxBody"></tbody></table>
+      </div>
+      <div class="card">
+        <div class="card-hdr"><div class="card-title">Active AML Flags</div><button class="btn btn-xs btn-r" onclick="gotoPage('aml',document.querySelectorAll('.sb-item')[10])">Review All →</button></div>
+        <div style="padding:10px" id="dashAmlBody"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ USERS ═══ -->
+  <div class="page" id="pg-users">
+    <div class="card">
+      <div class="fbar">
+        <div class="fc on" onclick="filterUsers('all',this)">All (12,438)</div>
+        <div class="fc" onclick="filterUsers('active',this)">Active (11,205)</div>
+        <div class="fc" onclick="filterUsers('frozen',this)">Frozen (87)</div>
+        <div class="fc" onclick="filterUsers('suspended',this)">Suspended (41)</div>
+        <div class="fc" onclick="filterUsers('tier1',this)">Tier 1</div>
+        <div class="fc" onclick="filterUsers('tier2',this)">Tier 2</div>
+        <div class="fc" onclick="filterUsers('tier3',this)">Tier 3</div>
+        <div class="fspc"></div>
+        <button class="btn btn-p btn-xs" onclick="toast('⬇️','Exporting user CSV…')">⬇ Export</button>
+      </div>
+      <table>
+        <thead><tr><th>User</th><th>Phone</th><th>Balance</th><th>KYC</th><th>Status</th><th>Joined</th><th>Actions</th></tr></thead>
+        <tbody id="usersBody"></tbody>
+      </table>
+      <div class="pgn"><div class="pgn-info">Showing 1–20 of 12,438 users</div><div class="pgn-btns"><button class="btn btn-xs btn-ghost">← Prev</button><button class="btn btn-xs btn-p">1</button><button class="btn btn-xs btn-ghost">2</button><button class="btn btn-xs btn-ghost">3</button><button class="btn btn-xs btn-ghost">Next →</button></div></div>
+    </div>
+  </div>
+
+  <!-- ═══ KYC ═══ -->
+  <div class="page" id="pg-kyc">
+    <div class="fbar" style="background:transparent;border:none;padding:0 0 14px">
+      <div class="fc on" onclick="filterChips(this,'kyc-fc')">All (23)</div>
+      <div class="fc kyc-fc" onclick="filterChips(this,'kyc-fc')">Tier 2 (15)</div>
+      <div class="fc kyc-fc" onclick="filterChips(this,'kyc-fc')">Tier 3 (8)</div>
+      <div class="fspc"></div>
+      <div style="font-size:11px;color:var(--text3)">SLA: 24 hrs · Avg: 4.2 hrs</div>
+    </div>
+    <div class="kyc-grid" id="kycGrid"></div>
+  </div>
+
+  <!-- ═══ TRANSACTIONS ═══ -->
+  <div class="page" id="pg-transactions">
+    <div class="card">
+      <div class="fbar">
+        <div class="fc on" onclick="filterTx('all',this)">All</div>
+        <div class="fc" onclick="filterTx('sendly',this)">Sendly</div>
+        <div class="fc" onclick="filterTx('nip',this)">NIP</div>
+        <div class="fc" onclick="filterTx('bill',this)">Bills</div>
+        <div class="fc" onclick="filterTx('failed',this)">Failed</div>
+        <div class="fc" style="color:var(--red)" onclick="filterTx('flagged',this)">🚨 Flagged</div>
+        <div class="fspc"></div>
+        <button class="btn btn-xs btn-p" onclick="toast('⬇️','Exporting transaction CSV…')">⬇ Export</button>
+      </div>
+      <table>
+        <thead><tr><th>Reference</th><th>From</th><th>To</th><th>Amount</th><th>Type</th><th>Status</th><th>Date</th><th></th></tr></thead>
+        <tbody id="txBody"></tbody>
+      </table>
+      <div class="pgn"><div class="pgn-info">Showing 1–50 of 127,392</div><div class="pgn-btns"><button class="btn btn-xs btn-ghost">← Prev</button><button class="btn btn-xs btn-p">1</button><button class="btn btn-xs btn-ghost">2</button><button class="btn btn-xs btn-ghost">Next →</button></div></div>
+    </div>
+  </div>
+
+  <!-- ═══ AML ═══ -->
+  <div class="page" id="pg-aml">
+    <div style="display:grid;grid-template-columns:1fr 280px;gap:16px">
+      <div>
+        <div class="fbar" style="background:transparent;border:none;padding:0 0 14px">
+          <div class="fc on" onclick="filterAml('all',this)">All Open (6)</div>
+          <div class="fc" style="color:var(--red)" onclick="filterAml('critical',this)">Critical (2)</div>
+          <div class="fc" style="color:var(--orange)" onclick="filterAml('high',this)">High (1)</div>
+          <div class="fc" onclick="filterAml('medium',this)">Medium (2)</div>
+          <div class="fc" onclick="filterAml('low',this)">Low (1)</div>
+        </div>
+        <div id="amlList"></div>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:14px">
+          <div class="card-hdr"><div class="card-title">Compliance Score</div></div>
+          <div style="padding:16px;text-align:center">
+            <div style="font-family:'Syne',sans-serif;font-size:52px;font-weight:900;color:var(--green);line-height:1">94</div>
+            <div style="font-size:11px;color:var(--text2);font-weight:700;margin-bottom:16px">/ 100 · Good Standing</div>
+            <div style="margin-bottom:10px;text-align:left"><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px"><span style="color:var(--text2)">AML Controls</span><span style="color:var(--green);font-weight:700">98%</span></div><div class="pbar"><div class="pfill" style="width:98%;background:var(--green)"></div></div></div>
+            <div style="margin-bottom:10px;text-align:left"><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px"><span style="color:var(--text2)">KYC Compliance</span><span style="color:var(--green);font-weight:700">91%</span></div><div class="pbar"><div class="pfill" style="width:91%;background:var(--green)"></div></div></div>
+            <div style="text-align:left"><div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px"><span style="color:var(--text2)">STR Filing Rate</span><span style="color:var(--orange);font-weight:700">87%</span></div><div class="pbar"><div class="pfill" style="width:87%;background:var(--orange)"></div></div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><div class="card-title">Quick Actions</div></div>
+          <div style="padding:10px;display:flex;flex-direction:column;gap:7px">
+            <button class="btn btn-r" onclick="toast('📋','STR Report generated successfully')" style="justify-content:center">File STR Report</button>
+            <button class="btn btn-o" onclick="toast('📤','NFIU report queued for submission')" style="justify-content:center">Submit NFIU Report</button>
+            <button class="btn btn-ghost" onclick="toast('⬇️','CBN summary downloaded')" style="justify-content:center">Download CBN Summary</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ LOANS ═══ -->
+  <div class="page" id="pg-loans">
+    <div class="kpi-row" style="grid-template-columns:repeat(3,1fr)">
+      <div class="kpi"><div class="kpi-lbl">Total Disbursed</div><div class="kpi-val" style="color:var(--purple)">₦847M</div><div class="kpi-delta up">↑ 22% this month</div><div class="kpi-ico">🏦</div></div>
+      <div class="kpi"><div class="kpi-lbl">Outstanding</div><div class="kpi-val" style="color:var(--orange)">₦312M</div><div class="kpi-delta ne">NPL ratio: 3.2%</div><div class="kpi-ico">⏳</div></div>
+      <div class="kpi"><div class="kpi-lbl">Pending Approval</div><div class="kpi-val" style="color:var(--yellow)">7</div><div class="kpi-delta ne">Review required</div><div class="kpi-ico">📋</div></div>
+    </div>
+    <div class="card">
+      <div class="fbar">
+        <div class="fc on" onclick="filterChips(this,'loan-fc')">All</div>
+        <div class="fc loan-fc" onclick="filterChips(this,'loan-fc')">Pending</div>
+        <div class="fc loan-fc" onclick="filterChips(this,'loan-fc')">Active</div>
+        <div class="fc loan-fc" onclick="filterChips(this,'loan-fc')">Overdue</div>
+        <div class="fc loan-fc" onclick="filterChips(this,'loan-fc')">Paid</div>
+        <div class="fspc"></div>
+        <button class="btn btn-xs btn-p" onclick="toast('⬇️','Loan book exported')">⬇ Export</button>
+      </div>
+      <table>
+        <thead><tr><th>Borrower</th><th>Type</th><th>Amount</th><th>Outstanding</th><th>Rate</th><th>Due Date</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="loansBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══ DISPUTES ═══ -->
+  <div class="page" id="pg-disputes">
+    <div class="card">
+      <div class="fbar">
+        <div class="fc on" onclick="filterChips(this,'dis-fc')">Open (14)</div>
+        <div class="fc dis-fc" onclick="filterChips(this,'dis-fc')">Under Review (5)</div>
+        <div class="fc dis-fc" onclick="filterChips(this,'dis-fc')">Resolved (128)</div>
+        <div class="fc dis-fc" onclick="filterChips(this,'dis-fc')">Rejected (19)</div>
+        <div class="fspc"></div>
+        <button class="btn btn-xs btn-p" onclick="toast('⬇️','Disputes exported')">⬇ Export</button>
+      </div>
+      <table>
+        <thead><tr><th>Ticket</th><th>User</th><th>Issue</th><th>Amount</th><th>Status</th><th>Opened</th><th>Actions</th></tr></thead>
+        <tbody id="disputesBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══ ANALYTICS ═══ -->
+  <div class="page" id="pg-analytics">
+    <div class="kpi-row">
+      <div class="kpi"><div class="kpi-lbl">Daily Active Users</div><div class="kpi-val" style="color:var(--cyan)">4,821</div><div class="kpi-delta up">↑ 6.1% vs yesterday</div><div class="kpi-ico">📱</div></div>
+      <div class="kpi"><div class="kpi-lbl">Avg Session Time</div><div class="kpi-val" style="color:var(--purple)">4m 38s</div><div class="kpi-delta up">↑ 12s vs last week</div><div class="kpi-ico">⏱️</div></div>
+      <div class="kpi"><div class="kpi-lbl">D30 Retention</div><div class="kpi-val" style="color:var(--green)">68%</div><div class="kpi-delta up">↑ 3pp this month</div><div class="kpi-ico">🔄</div></div>
+      <div class="kpi"><div class="kpi-lbl">Revenue / User</div><div class="kpi-val" style="color:var(--orange)">₦840</div><div class="kpi-delta up">↑ 9.4% this month</div><div class="kpi-ico">💎</div></div>
+    </div>
+    <div class="grid3">
+      <div class="card"><div class="card-hdr"><div class="card-title">Top Features</div></div><div style="padding:14px" id="featChart"></div></div>
+      <div class="card"><div class="card-hdr"><div class="card-title">Acquisition Channels</div></div><div style="padding:14px" id="acqChart"></div></div>
+      <div class="card"><div class="card-hdr"><div class="card-title">Bill Payment Mix</div></div><div style="padding:14px" id="billChart"></div></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <div class="card-hdr"><div class="card-title">Transfer Channel Split</div></div>
+        <div style="padding:14px" id="txSplitChart"></div>
+      </div>
+      <div class="card">
+        <div class="card-hdr"><div class="card-title">KYC Funnel</div></div>
+        <div style="padding:14px" id="kycFunnelChart"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ BUSINESSES ═══ -->
+  <div class="page" id="pg-businesses">
+    <div class="card">
+      <div class="fbar">
+        <div class="fc on" onclick="filterChips(this,'biz-fc')">All (284)</div>
+        <div class="fc biz-fc" onclick="filterChips(this,'biz-fc')">Verified (241)</div>
+        <div class="fc biz-fc" onclick="filterChips(this,'biz-fc')">Pending (38)</div>
+        <div class="fc biz-fc" onclick="filterChips(this,'biz-fc')">Suspended (5)</div>
+        <div class="fspc"></div>
+        <button class="btn btn-xs btn-p" onclick="toast('⬇️','Business registry exported')">⬇ Export</button>
+      </div>
+      <table>
+        <thead><tr><th>Business</th><th>Owner</th><th>CAC No.</th><th>Monthly Vol.</th><th>Status</th><th>Joined</th><th>Actions</th></tr></thead>
+        <tbody id="bizBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══ GIFT CARDS ═══ -->
+  <div class="page" id="pg-giftcards">
+    <div class="kpi-row" style="grid-template-columns:repeat(4,1fr)">
+      <div class="kpi"><div class="kpi-lbl">Trades Today</div><div class="kpi-val" style="color:var(--purple)">47</div><div class="kpi-delta up">↑ 12 vs yesterday</div><div class="kpi-ico">🎁</div></div>
+      <div class="kpi"><div class="kpi-lbl">Payout Volume</div><div class="kpi-val" style="color:var(--green)">₦3.8M</div><div class="kpi-delta up">↑ 8.4% today</div><div class="kpi-ico">💰</div></div>
+      <div class="kpi"><div class="kpi-lbl">Manual Review</div><div class="kpi-val" style="color:var(--orange)">3</div><div class="kpi-delta ne">Awaiting action</div><div class="kpi-ico">⏳</div></div>
+      <div class="kpi"><div class="kpi-lbl">Flagged Trades</div><div class="kpi-val" style="color:var(--red)">2</div><div class="kpi-delta dn">Risk score > 75</div><div class="kpi-ico">🚨</div></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr 280px;gap:16px;margin-bottom:16px">
+      <!-- Risk Score Distribution -->
+      <div class="card">
+        <div class="card-hdr"><div class="card-title">Risk Score Breakdown</div><div style="font-size:11px;color:var(--text3)">Today</div></div>
+        <div style="padding:14px;display:flex;flex-direction:column;gap:10px">
+          <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span style="color:var(--text2)">Low Risk (0–29)</span><span style="font-weight:700;color:var(--green)">38 trades (81%)</span></div><div class="pbar" style="height:8px"><div class="pfill" style="width:81%;background:var(--green)"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span style="color:var(--text2)">Medium Risk (30–74)</span><span style="font-weight:700;color:var(--orange)">7 trades (15%)</span></div><div class="pbar" style="height:8px"><div class="pfill" style="width:15%;background:var(--orange)"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span style="color:var(--text2)">High Risk (75+)</span><span style="font-weight:700;color:var(--red)">2 trades (4%)</span></div><div class="pbar" style="height:8px"><div class="pfill" style="width:4%;background:var(--red)"></div></div></div>
+          <div style="background:var(--surface);border-radius:var(--rs);padding:10px 12px;margin-top:4px">
+            <div style="font-size:11px;color:var(--text3);margin-bottom:4px">Auto-block threshold</div>
+            <div style="display:flex;align-items:center;justify-content:space-between">
+              <div style="font-family:'DM Mono',monospace;font-size:20px;font-weight:800;color:var(--red)">75</div>
+              <button class="btn btn-xs btn-ghost" onclick="toast('⚙️','Threshold editor opening…')">Edit</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Cards by Volume -->
+      <div class="card">
+        <div class="card-hdr"><div class="card-title">Top Cards This Week</div><div style="font-size:11px;color:var(--text3)">By payout volume</div></div>
+        <div style="padding:14px" id="gcTopCards"></div>
+      </div>
+
+      <!-- Margin Control -->
+      <div class="card">
+        <div class="card-hdr"><div class="card-title">Revenue Margin</div></div>
+        <div style="padding:14px">
+          <div style="text-align:center;margin-bottom:14px">
+            <div style="font-family:'Syne',sans-serif;font-size:40px;font-weight:900;color:var(--purple)"><span id="gcMarginDisplay">2.0</span>%</div>
+            <div style="font-size:11px;color:var(--text2);margin-top:2px">Applied to all trades</div>
+          </div>
+          <div style="margin-bottom:10px">
+            <input type="range" min="0.5" max="5" step="0.1" value="2.0" id="gcMarginSlider"
+              oninput="document.getElementById('gcMarginDisplay').textContent=parseFloat(this.value).toFixed(1);document.getElementById('gcMarginVal').textContent=parseFloat(this.value).toFixed(1)+'%'"
+              style="width:100%;accent-color:var(--purple)">
+            <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text3);margin-top:2px"><span>0.5%</span><span id="gcMarginVal">2.0%</span><span>5.0%</span></div>
+          </div>
+          <button class="btn btn-p" style="width:100%;justify-content:center" onclick="saveGcMargin()">Save Margin</button>
+          <div style="font-size:10px;color:var(--text3);text-align:center;margin-top:8px;line-height:1.5">Provider base rate minus Sendly margin = user rate. Higher margin = more revenue but lower competitiveness.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Manual Review Queue -->
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-hdr">
+        <div><div class="card-title">Manual Review Queue</div><div class="card-sub">Trades requiring human approval</div></div>
+        <button class="btn btn-xs btn-ghost" onclick="toast('🔄','Queue refreshed')">Refresh</button>
+      </div>
+      <div class="fbar">
+        <div class="fc on" onclick="filterChips(this,'gcq-fc')">Pending (3)</div>
+        <div class="fc gcq-fc" onclick="filterChips(this,'gcq-fc')">Approved</div>
+        <div class="fc gcq-fc" onclick="filterChips(this,'gcq-fc')">Rejected</div>
+        <div class="fspc"></div>
+        <button class="btn btn-xs btn-p" onclick="toast('⬇️','Review queue exported')">⬇ Export</button>
+      </div>
+      <table>
+        <thead><tr><th>Trade Ref</th><th>User</th><th>Card</th><th>Amount</th><th>Payout</th><th>Risk</th><th>Submitted</th><th>Actions</th></tr></thead>
+        <tbody id="gcReviewQueue"></tbody>
+      </table>
+    </div>
+
+    <!-- All Trades Table -->
+    <div class="card">
+      <div class="card-hdr">
+        <div class="card-title">All Gift Card Trades</div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-xs btn-ghost" onclick="toast('⬇️','Trades exported')">⬇ Export</button>
+          <button class="btn btn-xs btn-p" onclick="toast('🔄','Refreshed')">Refresh</button>
+        </div>
+      </div>
+      <div class="fbar">
+        <div class="fc on" onclick="filterChips(this,'gct-fc')">All</div>
+        <div class="fc gct-fc" onclick="filterChips(this,'gct-fc')">Completed</div>
+        <div class="fc gct-fc" onclick="filterChips(this,'gct-fc')">Pending</div>
+        <div class="fc gct-fc" onclick="filterChips(this,'gct-fc')">Manual Review</div>
+        <div class="fc gct-fc" style="color:var(--red)" onclick="filterChips(this,'gct-fc')">🚨 Flagged</div>
+        <div class="fc gct-fc" onclick="filterChips(this,'gct-fc')">Failed</div>
+      </div>
+      <table>
+        <thead><tr><th>Ref</th><th>User</th><th>Card Type</th><th>Amount</th><th>Rate</th><th>Payout</th><th>Risk</th><th>Status</th><th>Date</th><th></th></tr></thead>
+        <tbody id="gcTradesBody"></tbody>
+      </table>
+      <div class="pgn"><div class="pgn-info">Showing 1–20 of 1,284 trades</div><div class="pgn-btns"><button class="btn btn-xs btn-ghost">← Prev</button><button class="btn btn-xs btn-p">1</button><button class="btn btn-xs btn-ghost">2</button><button class="btn btn-xs btn-ghost">Next →</button></div></div>
+    </div>
+  </div>
+
+  <!-- ═══ STAFF ═══ -->
+  <div class="page" id="pg-staff">
+    <div class="card">
+      <div class="card-hdr"><div class="card-title">Admin Staff</div><button class="btn btn-xs btn-p" onclick="openModal('staffModal')">+ Add Staff</button></div>
+      <table>
+        <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Permissions</th><th>Last Login</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody id="staffBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══ AUDIT LOG ═══ -->
+  <div class="page" id="pg-audit">
+    <div class="card">
+      <div class="fbar">
+        <div class="fc on" onclick="filterChips(this,'aud-fc')">All</div>
+        <div class="fc aud-fc" onclick="filterChips(this,'aud-fc')">KYC</div>
+        <div class="fc aud-fc" onclick="filterChips(this,'aud-fc')">Users</div>
+        <div class="fc aud-fc" onclick="filterChips(this,'aud-fc')">Config</div>
+        <div class="fc aud-fc" onclick="filterChips(this,'aud-fc')">AML</div>
+        <div class="fspc"></div>
+        <button class="btn btn-xs btn-ghost" onclick="toast('⬇️','Audit log exported')">⬇ Export</button>
+      </div>
+      <table>
+        <thead><tr><th>Admin</th><th>Action</th><th>Target</th><th>Details</th><th>IP</th><th>Time</th></tr></thead>
+        <tbody id="auditBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══ CONFIG ═══ -->
+  <div class="page" id="pg-config">
+    <div class="grid2">
+      <div class="card"><div class="card-hdr"><div class="card-title">Transfer Limits</div></div>
+        <div style="padding:16px">
+          <div class="fg"><label class="fl">Tier 1 Daily Limit (₦)</label><input class="fi" type="number" value="50000"></div>
+          <div class="fg"><label class="fl">Tier 2 Daily Limit (₦)</label><input class="fi" type="number" value="500000"></div>
+          <div class="fg"><label class="fl">Tier 3 Daily Limit (₦)</label><input class="fi" type="number" value="5000000"></div>
+          <div class="fg"><label class="fl">NIP Transfer Fee (₦)</label><input class="fi" type="number" value="50"></div>
+          <button class="btn btn-p" onclick="toast('✅','Transfer limits saved successfully')">Save Limits</button>
+        </div>
+      </div>
+      <div class="card"><div class="card-hdr"><div class="card-title">Savings & Loan Rates</div></div>
+        <div style="padding:16px">
+          <div class="fg"><label class="fl">Savings Rate (% p.a.)</label><input class="fi" type="number" value="12" step="0.1"></div>
+          <div class="fg"><label class="fl">Money Market Rate (% p.a.)</label><input class="fi" type="number" value="14.5" step="0.1"></div>
+          <div class="fg"><label class="fl">Quick Loan Rate (% /month)</label><input class="fi" type="number" value="3.5" step="0.1"></div>
+          <div class="fg"><label class="fl">Business Loan Rate (% /month)</label><input class="fi" type="number" value="1.8" step="0.1"></div>
+          <button class="btn btn-p" onclick="toast('✅','Rates updated successfully')">Save Rates</button>
+        </div>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="card"><div class="card-hdr"><div class="card-title">AML Thresholds</div></div>
+        <div style="padding:16px">
+          <div class="fg"><label class="fl">Single Txn Flag (₦)</label><input class="fi" type="number" value="1000000"></div>
+          <div class="fg"><label class="fl">Daily Velocity Alert (₦)</label><input class="fi" type="number" value="5000000"></div>
+          <div class="fg"><label class="fl">CTR Threshold (₦)</label><input class="fi" type="number" value="5000000"></div>
+          <button class="btn btn-r" onclick="toast('⚠️','AML rules updated — effective immediately')">Update AML Rules</button>
+        </div>
+      </div>
+      <div class="card"><div class="card-hdr"><div class="card-title">System Status</div></div>
+        <div style="padding:12px;display:flex;flex-direction:column;gap:8px" id="sysStatus"></div>
+      </div>
+    </div>
+  </div>
+
+  </div><!-- /content -->
+</main>
+
+<!-- USER MODAL -->
+<div class="overlay" id="userModal">
+  <div class="modal" style="max-width:560px">
+    <div class="mhdr"><div class="mtitle" id="umTitle">User Profile</div><div class="mclose" onclick="closeModal('userModal')">✕</div></div>
+    <div class="mbody" id="umBody"></div>
+    <div class="mfoot" id="umFoot"></div>
+  </div>
+</div>
+
+<!-- TX MODAL -->
+<div class="overlay" id="txModal">
+  <div class="modal">
+    <div class="mhdr"><div class="mtitle">Transaction Detail</div><div class="mclose" onclick="closeModal('txModal')">✕</div></div>
+    <div class="mbody" id="txmBody"></div>
+    <div class="mfoot">
+      <button class="btn btn-ghost" onclick="closeModal('txModal')">Close</button>
+      <button class="btn btn-r" onclick="reverseTransaction()">Reverse Transaction</button>
+    </div>
+  </div>
+</div>
+
+<!-- STAFF MODAL -->
+<div class="overlay" id="staffModal">
+  <div class="modal">
+    <div class="mhdr"><div class="mtitle">Add Admin Staff</div><div class="mclose" onclick="closeModal('staffModal')">✕</div></div>
+    <div class="mbody">
+      <div class="fg"><label class="fl">Full Name</label><input class="fi" id="sName" placeholder="e.g. Amaka Obi"></div>
+      <div class="fg"><label class="fl">Email</label><input class="fi" id="sEmail" type="email" placeholder="amaka@sendly.ng"></div>
+      <div class="fg"><label class="fl">Role</label>
+        <select class="fi" id="sRole">
+          <option value="compliance">Compliance Officer</option>
+          <option value="operations">Operations</option>
+          <option value="support">Customer Support</option>
+          <option value="business_manager">Business Manager</option>
+          <option value="ceo">CEO</option>
+        </select>
+      </div>
+      <div style="background:var(--surface);border-radius:var(--rs);padding:13px;border:1px solid var(--border)">
+        <div style="font-size:11px;font-weight:700;color:var(--text2);margin-bottom:9px;text-transform:uppercase;letter-spacing:.5px">Permissions</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <label style="display:flex;align-items:center;gap:7px;font-size:13px;cursor:pointer"><input type="checkbox" checked> Approve KYC</label>
+          <label style="display:flex;align-items:center;gap:7px;font-size:13px;cursor:pointer"><input type="checkbox"> Freeze Accounts</label>
+          <label style="display:flex;align-items:center;gap:7px;font-size:13px;cursor:pointer"><input type="checkbox"> Reverse Transactions</label>
+          <label style="display:flex;align-items:center;gap:7px;font-size:13px;cursor:pointer"><input type="checkbox"> View AML Flags</label>
+          <label style="display:flex;align-items:center;gap:7px;font-size:13px;cursor:pointer"><input type="checkbox"> Manage Loans</label>
+          <label style="display:flex;align-items:center;gap:7px;font-size:13px;cursor:pointer"><input type="checkbox"> Edit Config</label>
+        </div>
+      </div>
+    </div>
+    <div class="mfoot">
+      <button class="btn btn-ghost" onclick="closeModal('staffModal')">Cancel</button>
+      <button class="btn btn-p" onclick="createStaff()">Create Account</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast-wrap"></div>
+
+<script>
+// ══════ DATA ══════
+const USERS=[
+  {id:'u1',name:'Emmanuel Adebayo',phone:'08136407100',email:'emm@gmail.com',balance:245000,tier:'2',status:'active',joined:'Jan 12, 2026',sid:'SND-A1B2C3',av:'av-b',i:'E',txs:84},
+  {id:'u2',name:'Miriam Uche',phone:'08031234567',email:'miriam@outlook.com',balance:89500,tier:'1',status:'active',joined:'Jan 28, 2026',sid:'SND-M9P2Q1',av:'av-g',i:'M',txs:31},
+  {id:'u3',name:'Solomon Taiwo',phone:'09011223344',email:'solomon@yahoo.com',balance:1240000,tier:'3',status:'active',joined:'Dec 3, 2025',sid:'SND-S7K4L8',av:'av-o',i:'S',txs:219},
+  {id:'u4',name:'Chiamaka Nwosu',phone:'08155667788',email:'chiamaka@gmail.com',balance:32000,tier:'1',status:'active',joined:'Feb 1, 2026',sid:'SND-C3N6P9',av:'av-r',i:'C',txs:12},
+  {id:'u5',name:'David Okonkwo',phone:'07064738291',email:'david@corp.ng',balance:560000,tier:'2',status:'frozen',joined:'Nov 17, 2025',sid:'SND-D2K8R5',av:'av-b',i:'D',txs:156},
+  {id:'u6',name:'Ngozi Kamalu',phone:'08098765432',email:'ngozi@fastmail.com',balance:4500,tier:'1',status:'active',joined:'Feb 10, 2026',sid:'SND-N1K3M7',av:'av-p',i:'N',txs:7},
+  {id:'u7',name:'Tunde Bakare',phone:'08177889900',email:'tunde@business.ng',balance:3200000,tier:'3',status:'active',joined:'Sep 22, 2025',sid:'SND-T5B9A2',av:'av-g',i:'T',txs:1024},
+  {id:'u8',name:'Aisha Mohammed',phone:'08033445566',email:'aisha@mail.com',balance:128000,tier:'2',status:'suspended',joined:'Oct 5, 2025',sid:'SND-A8M1Q3',av:'av-o',i:'A',txs:67},
+];
+const TRANSACTIONS=[
+  {ref:'SND-20260223-A1B2',from:'Emmanuel A.',to:'Miriam U.',amount:50000,type:'sendly',status:'completed',date:'23 Feb · 14:22',flagged:false},
+  {ref:'SND-20260223-C3D4',from:'Solomon T.',to:'GTBank · 0123456789',amount:750000,type:'nip',status:'completed',date:'23 Feb · 13:45',flagged:true},
+  {ref:'SND-20260223-E5F6',from:'David O.',to:'MTN Nigeria',amount:5000,type:'bill',status:'completed',date:'23 Feb · 12:11',flagged:false},
+  {ref:'SND-20260223-G7H8',from:'Tunde B.',to:'Access · 9876543210',amount:2000000,type:'nip',status:'flagged',date:'23 Feb · 11:33',flagged:true},
+  {ref:'SND-20260223-I9J0',from:'Ngozi K.',to:'DSTV · 7041588742',amount:24500,type:'bill',status:'completed',date:'23 Feb · 10:58',flagged:false},
+  {ref:'SND-20260222-K1L2',from:'Chiamaka N.',to:'Sendly User',amount:15000,type:'sendly',status:'failed',date:'22 Feb · 22:14',flagged:false},
+  {ref:'SND-20260222-M3N4',from:'Aisha M.',to:'Zenith · 1234509876',amount:300000,type:'nip',status:'completed',date:'22 Feb · 19:07',flagged:false},
+  {ref:'SND-20260222-O5P6',from:'Emmanuel A.',to:'IKEDC · 5432198760',amount:18000,type:'bill',status:'completed',date:'22 Feb · 17:30',flagged:false},
+];
+const AML_FLAGS=[
+  {id:'f1',user:'Solomon Taiwo',sev:'critical',type:'high_value',desc:'₦750K single NIP exceeds Tier 3 pattern. Round-trip detected — same account within 2 hrs.',time:'2 hrs ago',txRef:'SND-20260223-C3D4',amount:'₦750,000'},
+  {id:'f2',user:'Tunde Bakare',sev:'critical',type:'velocity',desc:'₦2M NIP transfer triggering CBN CTR filing requirement. Frequency unusual for account age.',time:'3 hrs ago',txRef:'SND-20260223-G7H8',amount:'₦2,000,000'},
+  {id:'f3',user:'Aisha Mohammed',sev:'high',type:'structuring',desc:'5 transfers of ₦99K each within 30 min to 5 different beneficiaries. Structuring pattern.',time:'6 hrs ago',txRef:'Multiple',amount:'₦495,000'},
+  {id:'f4',user:'David Okonkwo',sev:'medium',type:'kyc_mismatch',desc:'BVN name does not match inbound NIP account name. Possible proxy account or ATO.',time:'1 day ago',txRef:'N/A',amount:'N/A'},
+  {id:'f5',user:'Unknown',sev:'medium',type:'round_trip',desc:'₦180K transferred to 3 accounts then back within 4 hours. No clear economic purpose.',time:'1 day ago',txRef:'Multiple',amount:'₦180,000'},
+  {id:'f6',user:'Chiamaka Nwosu',sev:'low',type:'velocity',desc:'10 failed transfer attempts in 15 minutes from 4-day-old account. Possible credential stuffing.',time:'2 days ago',txRef:'N/A',amount:'N/A'},
+];
+const KYC_QUEUE=[
+  {id:'k1',name:'Folake Adeyemi',phone:'08054321987',tier:2,subTime:'2 hrs ago',bvn:'●●●●●●●●●22',ninV:true,bvnV:true,face:94.2,docType:'National Passport',docV:true},
+  {id:'k2',name:'Babatunde Osei',phone:'07065432198',tier:3,subTime:'4 hrs ago',bvn:'●●●●●●●●●54',ninV:true,bvnV:true,face:87.6,docType:"Driver's License",docV:true},
+  {id:'k3',name:'Onyinye Dike',phone:'08123456789',tier:2,subTime:'5 hrs ago',bvn:'●●●●●●●●●71',ninV:false,bvnV:true,face:72.1,docType:"Voter's Card",docV:false},
+  {id:'k4',name:'Emeka Okafor',phone:'09012345678',tier:2,subTime:'7 hrs ago',bvn:'●●●●●●●●●38',ninV:true,bvnV:true,face:96.8,docType:'NIN Slip',docV:true},
+];
+const LOANS=[
+  {user:'Emmanuel A.',type:'quick',amount:100000,out:45000,rate:'3.5%/mo',due:'Mar 15, 2026',status:'active'},
+  {user:'Solomon T.',type:'business',amount:2000000,out:2000000,rate:'1.8%/mo',due:'Aug 22, 2026',status:'pending'},
+  {user:'Tunde B.',type:'salary_advance',amount:500000,out:0,rate:'2.5%/mo',due:'Feb 28, 2026',status:'paid'},
+  {user:'Ngozi K.',type:'quick',amount:50000,out:62000,rate:'3.5%/mo',due:'Feb 10, 2026',status:'overdue'},
+  {user:'Miriam U.',type:'quick',amount:30000,out:30000,rate:'3.5%/mo',due:'Mar 1, 2026',status:'pending'},
+  {user:'Aisha M.',type:'business',amount:800000,out:720000,rate:'1.8%/mo',due:'Jun 5, 2026',status:'active'},
+  {user:'Chiamaka N.',type:'quick',amount:20000,out:20000,rate:'3.5%/mo',due:'Mar 8, 2026',status:'pending'},
+];
+const DISPUTES=[
+  {ticket:'TKT-0092',user:'Emmanuel A.',issue:'Transaction not received',amount:'₦50,000',status:'open',opened:'Feb 21'},
+  {ticket:'TKT-0091',user:'Miriam U.',issue:'Duplicate charge',amount:'₦5,000',status:'under_review',opened:'Feb 20'},
+  {ticket:'TKT-0090',user:'David O.',issue:'Unauthorized access',amount:'₦120,000',status:'open',opened:'Feb 20'},
+  {ticket:'TKT-0088',user:'Ngozi K.',issue:'Bill not credited',amount:'₦3,500',status:'open',opened:'Feb 19'},
+  {ticket:'TKT-0087',user:'Solomon T.',issue:'Card payment failed',amount:'₦75,000',status:'under_review',opened:'Feb 18'},
+];
+const STAFF=[
+  {name:'Chidi Emmanuel',email:'chidi@sendly.ng',role:'CEO',perms:'All Permissions',last:'Just now',status:'active',av:'av-b',i:'C'},
+  {name:'Amaka Obi',email:'amaka@sendly.ng',role:'Compliance',perms:'KYC · AML · STR',last:'1 hr ago',status:'active',av:'av-g',i:'A'},
+  {name:'Biodun Fasanya',email:'biodun@sendly.ng',role:'Operations',perms:'Transactions · Disputes',last:'3 hrs ago',status:'active',av:'av-o',i:'B'},
+  {name:'Kemi Adeyemi',email:'kemi@sendly.ng',role:'Support',perms:'Users · Disputes',last:'Yesterday',status:'active',av:'av-p',i:'K'},
+];
+const AUDIT_LOG=[
+  {admin:'Amaka Obi',action:'kyc_approved',target:'Folake Adeyemi',detail:'Tier 2 approved. Face: 94.2%',ip:'197.210.44.2',time:'14:22 today'},
+  {admin:'Biodun Fasanya',action:'tx_reversed',target:'TXN-SND-8823',detail:'Reversal ₦15,000 — user request',ip:'197.210.44.5',time:'13:10 today'},
+  {admin:'Chidi Emmanuel',action:'config_updated',target:'AML Thresholds',detail:'CTR threshold: ₦5M → ₦3M',ip:'197.210.44.1',time:'11:00 today'},
+  {admin:'Kemi Adeyemi',action:'user_frozen',target:'David Okonkwo',detail:'AML flag: kyc_mismatch',ip:'197.210.44.8',time:'09:45 today'},
+  {admin:'Amaka Obi',action:'kyc_rejected',target:'Unknown User',detail:'Face match: 48.3% — below threshold',ip:'197.210.44.2',time:'Yesterday 16:30'},
+  {admin:'Biodun Fasanya',action:'dispute_resolved',target:'TKT-0080',detail:'Refund ₦50K — NIBSS confirmed failure',ip:'197.210.44.5',time:'Yesterday 14:22'},
+];
+const BUSINESSES=[
+  {name:'LagosHub Store',owner:'Tunde Bakare',cac:'RC-1234567',vol:'₦8.4M',status:'verified',joined:'Sep 2025'},
+  {name:'NG Digital Services',owner:'Solomon Taiwo',cac:'BN-9876543',vol:'₦2.1M',status:'verified',joined:'Oct 2025'},
+  {name:'QuickMart NG',owner:'Emmanuel Adebayo',cac:'RC-5678901',vol:'₦540k',status:'pending',joined:'Jan 2026'},
+  {name:'Adeyemi Ventures',owner:'Kemi Adeyemi',cac:'BN-1234987',vol:'₦180k',status:'verified',joined:'Nov 2025'},
+  {name:'Kamalu Traders',owner:'Ngozi Kamalu',cac:'BN-7654321',vol:'₦92k',status:'pending',joined:'Feb 2026'},
+];
+
+// ══════ NAVIGATION ══════
+function gotoPage(id, el){
+  document.querySelectorAll('.sb-item').forEach(i=>i.classList.remove('on'));
+  if(el) el.classList.add('on');
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  const pg = document.getElementById('pg-'+id);
+  if(pg) pg.classList.add('on');
+  const titles={dashboard:'Dashboard',users:'All Users',kyc:'KYC Review',transactions:'Transactions',aml:'AML Flags',loans:'Loans',disputes:'Disputes',analytics:'Analytics',businesses:'Businesses',staff:'Admin Staff',audit:'Audit Log',config:'Configuration',giftcards:'🎁 Gift Card Monitoring'};
+  document.getElementById('pageTitle').textContent = titles[id]||id;
+  renderPage(id);
+}
+
+function renderPage(id){
+  if(id==='dashboard') renderDash();
+  else if(id==='users') renderUsers('all');
+  else if(id==='kyc') renderKYC();
+  else if(id==='transactions') renderTx('all');
+  else if(id==='aml') renderAml('all');
+  else if(id==='loans') renderLoans();
+  else if(id==='disputes') renderDisputes();
+  else if(id==='analytics') renderAnalytics();
+  else if(id==='businesses') renderBiz();
+  else if(id==='staff') renderStaff();
+  else if(id==='audit') renderAudit();
+  else if(id==='config') renderConfig();
+  else if(id==='giftcards') renderGiftCards();
+}
+
+// ══════ DASHBOARD ══════
+function renderDash(){
+  // Volume chart
+  const labels12=['Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb'];
+  const vols12=[1.1,1.4,1.2,1.8,2.1,1.9,2.4,2.2,2.8,2.6,2.1,2.4];
+  renderVol(12, document.querySelector('#volBtns button'));
+
+  // Today date
+  const d = document.getElementById('todayDate');
+  if(d) d.textContent = new Date().toLocaleDateString('en-NG',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+  // Glance rows
+  const gl = document.getElementById('glanceRows');
+  if(gl) gl.innerHTML=[
+    {dot:'var(--green)',lbl:'Successful transfers',val:'3,841',c:'var(--green)'},
+    {dot:'var(--red)',lbl:'Failed transactions',val:'47',c:'var(--red)'},
+    {dot:'var(--blue)',lbl:'New signups today',val:'184',c:'var(--blue)'},
+    {dot:'var(--orange)',lbl:'Bill payments',val:'1,209',c:'var(--orange)'},
+    {dot:'var(--purple)',lbl:'Loan disbursements',val:'₦18.4M',c:'var(--purple)'},
+    {dot:'var(--cyan)',lbl:'Revenue (fees + int.)',val:'₦284k',c:'var(--cyan)'},
+  ].map(r=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:11px 16px;border-bottom:1px solid var(--border)">
+    <div style="display:flex;align-items:center;gap:9px"><div style="width:7px;height:7px;border-radius:50%;background:${r.dot}"></div><span style="font-size:13px;color:var(--text2)">${r.lbl}</span></div>
+    <div style="font-family:'Syne',sans-serif;font-size:15px;font-weight:800;color:${r.c}">${r.val}</div>
+  </div>`).join('');
+
+  // Recent Tx
+  const dt = document.getElementById('dashTxBody');
+  if(dt) dt.innerHTML = TRANSACTIONS.slice(0,5).map(t=>`<tr onclick="openTxModal('${t.ref}')">
+    <td><b>${t.from}</b></td>
+    <td><b>₦${Number(t.amount).toLocaleString()}</b></td>
+    <td><span class="bdg ${t.type==='nip'?'bdg-p':t.type==='bill'?'bdg-o':'bdg-b'}">${t.type.toUpperCase()}</span></td>
+    <td><span class="bdg ${t.status==='completed'?'bdg-g':t.status==='failed'?'bdg-r':t.status==='flagged'?'bdg-o':'bdg-n'}">${t.status==='completed'?'✓ Done':t.status==='flagged'?'🚨':t.status}</span></td>
+  </tr>`).join('');
+
+  // AML preview
+  const da = document.getElementById('dashAmlBody');
+  if(da) da.innerHTML = AML_FLAGS.slice(0,3).map(f=>`
+    <div onclick="gotoPage('aml',document.querySelectorAll('.sb-item')[10])" style="display:flex;align-items:flex-start;gap:10px;padding:10px;border-radius:9px;border:1px solid var(--border);margin-bottom:8px;cursor:pointer;border-left:3px solid ${f.sev==='critical'?'var(--red)':f.sev==='high'?'var(--orange)':'var(--yellow)'};transition:background .15s" onmouseover="this.style.background='rgba(255,255,255,.015)'" onmouseout="this.style.background=''">
+      <div style="font-size:18px;margin-top:1px">${f.sev==='critical'?'🚨':f.sev==='high'?'⚠️':'📋'}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:13px;font-weight:700;margin-bottom:2px">${f.user}</div>
+        <div style="font-size:11px;color:var(--text3)">${f.type.replace(/_/g,' ')} · ${f.time}</div>
+        <div style="display:flex;gap:5px;margin-top:5px">
+          <span class="bdg ${f.sev==='critical'?'bdg-r':f.sev==='high'?'bdg-o':'bdg-y'}">${f.sev.toUpperCase()}</span>
+          ${f.amount!=='N/A'?`<span class="bdg bdg-n">${f.amount}</span>`:''}
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function renderVol(months, btn){
+  if(btn){ document.querySelectorAll('#volBtns button').forEach(b=>{b.className='btn btn-xs btn-ghost';}); btn.className='btn btn-xs btn-p'; }
+  const allLabels=['Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb'];
+  const allVols=[1.1,1.4,1.2,1.8,2.1,1.9,2.4,2.2,2.8,2.6,2.1,2.4];
+  const labels=allLabels.slice(-months);
+  const vols=allVols.slice(-months);
+  const mx=Math.max(...vols);
+  const ch=document.getElementById('volChart');
+  const lb=document.getElementById('volLabels');
+  if(!ch) return;
+  ch.innerHTML=vols.map((v,i)=>`<div class="bar" style="height:${Math.round((v/mx)*100)}%;background:${i===vols.length-1?'var(--blue)':'rgba(26,111,255,.3)'};min-height:4px"><div class="bar-tt">₦${v}B</div></div>`).join('');
+  lb.innerHTML=labels.map(l=>`<span>${l}</span>`).join('');
+}
+
+// ══════ USERS ══════
+function renderUsers(filter){
+  const tbody=document.getElementById('usersBody');
+  if(!tbody) return;
+  let data=USERS;
+  if(filter==='frozen') data=USERS.filter(u=>u.status==='frozen');
+  else if(filter==='suspended') data=USERS.filter(u=>u.status==='suspended');
+  else if(filter==='tier1') data=USERS.filter(u=>u.tier==='1');
+  else if(filter==='tier2') data=USERS.filter(u=>u.tier==='2');
+  else if(filter==='tier3') data=USERS.filter(u=>u.tier==='3');
+  tbody.innerHTML=data.map(u=>`<tr onclick="openUserModal('${u.id}')">
+    <td><div class="urow"><div class="av ${u.av}">${u.i}</div><div><div class="uname">${u.name}</div><div class="usub">${u.sid}</div></div></div></td>
+    <td><b>${u.phone}</b></td>
+    <td><b>₦${Number(u.balance).toLocaleString()}</b></td>
+    <td><span class="bdg ${u.tier==='3'?'bdg-p':u.tier==='2'?'bdg-b':'bdg-n'}">Tier ${u.tier}</span></td>
+    <td><span class="bdg ${u.status==='active'?'bdg-g':u.status==='frozen'?'bdg-b':'bdg-r'}">${u.status==='active'?'● Active':u.status==='frozen'?'🔒 Frozen':'⚠ Suspended'}</span></td>
+    <td><span class="mono">${u.joined}</span></td>
+    <td onclick="event.stopPropagation()"><div style="display:flex;gap:4px">
+      <button class="btn btn-xs btn-ghost" onclick="openUserModal('${u.id}')">View</button>
+      ${u.status==='active'?`<button class="btn btn-xs btn-r" onclick="event.stopPropagation();freezeUser('${u.id}','${u.name}')">Freeze</button>`:
+      `<button class="btn btn-xs btn-g" onclick="event.stopPropagation();unfreezeUser('${u.id}','${u.name}')">Unfreeze</button>`}
+    </div></td>
+  </tr>`).join('');
+}
+function filterUsers(f,el){
+  document.querySelectorAll('#pg-users .fc').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');
+  renderUsers(f);
+}
+
+// ══════ KYC ══════
+function renderKYC(){
+  const grid=document.getElementById('kycGrid');
+  if(!grid) return;
+  grid.innerHTML=KYC_QUEUE.map(k=>`
+    <div class="kyc-card">
+      <div class="kyc-hdr">
+        <div class="av ${k.face>=90?'av-g':k.face>=75?'av-o':'av-r'}">${k.name[0]}</div>
+        <div style="flex:1"><div style="font-weight:700;font-size:14px">${k.name}</div><div style="font-size:10px;color:var(--text3)">${k.phone} · Tier ${k.tier} Request · ${k.subTime}</div></div>
+        <span class="bdg bdg-o">Pending</span>
+      </div>
+      <div class="kyc-body">
+        <div class="face-bar" style="background:${k.face>=90?'var(--green-s)':k.face>=75?'var(--orange-s)':'var(--red-s)'};border:1px solid ${k.face>=90?'rgba(0,196,140,.2)':k.face>=75?'rgba(255,149,0,.2)':'rgba(255,59,92,.2)'}">
+          <div style="font-size:24px">${k.face>=90?'✅':k.face>=75?'⚠️':'❌'}</div>
+          <div><div style="font-size:10px;font-weight:700;color:var(--text2)">FACE MATCH</div>
+            <div class="face-score" style="color:${k.face>=90?'var(--green)':k.face>=75?'var(--orange)':'var(--red)'}">${k.face}%</div></div>
+          <div style="margin-left:auto;text-align:right;font-size:10px">
+            <div style="font-weight:700;color:var(--text2)">${k.face>=90?'High Confidence':k.face>=75?'Medium':'Low Confidence'}</div>
+            <div style="color:var(--text3)">Liveness: Passed</div>
+          </div>
+        </div>
+        <div class="kyc-docs">
+          <div class="kyc-doc"><span style="font-size:40px">🪪</span><div class="doc-lbl">${k.docType.substring(0,12).toUpperCase()}</div></div>
+          <div class="kyc-doc"><span style="font-size:40px">🤳</span><div class="doc-lbl">SELFIE</div></div>
+        </div>
+        <div style="background:var(--surface);border-radius:var(--rs);border:1px solid var(--border);padding:10px;margin-bottom:10px">
+          <div class="kf"><span class="kk">BVN Verified</span><span class="kv">${k.bvnV?'✅ Yes':'❌ No'}</span></div>
+          <div class="kf"><span class="kk">NIN Verified</span><span class="kv">${k.ninV?'✅ Yes':'❌ No'}</span></div>
+          <div class="kf"><span class="kk">Document</span><span class="kv">${k.docV?'✅ Verified':'❌ Failed'}</span></div>
+          <div class="kf"><span class="kk">Tier Request</span><span class="kv">Tier ${k.tier}</span></div>
+          <div class="kf"><span class="kk">BVN (masked)</span><span class="kv">${k.bvn}</span></div>
+        </div>
+        <div class="kyc-acts">
+          <button class="btn btn-r btn-xs" onclick="rejectKYC('${k.id}','${k.name}')">✕ Reject</button>
+          <button class="btn btn-o btn-xs" onclick="requestDocs('${k.id}','${k.name}')">📋 Request Docs</button>
+          <button class="btn btn-g btn-xs" onclick="approveKYC('${k.id}','${k.name}',${k.tier})">✓ Approve</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+// ══════ TRANSACTIONS ══════
+function renderTx(filter){
+  const tbody=document.getElementById('txBody');
+  if(!tbody) return;
+  let data=TRANSACTIONS;
+  if(filter==='flagged') data=TRANSACTIONS.filter(t=>t.flagged||t.status==='flagged');
+  else if(filter==='failed') data=TRANSACTIONS.filter(t=>t.status==='failed');
+  else if(filter==='nip') data=TRANSACTIONS.filter(t=>t.type==='nip');
+  else if(filter==='bill') data=TRANSACTIONS.filter(t=>t.type==='bill');
+  else if(filter==='sendly') data=TRANSACTIONS.filter(t=>t.type==='sendly');
+  tbody.innerHTML=data.map(t=>`<tr onclick="openTxModal('${t.ref}')">
+    <td><span class="mono" style="color:var(--blue);cursor:pointer">${t.ref}</span></td>
+    <td><b>${t.from}</b></td>
+    <td style="color:var(--text2)">${t.to}</td>
+    <td><b>₦${Number(t.amount).toLocaleString()}</b></td>
+    <td><span class="bdg ${t.type==='nip'?'bdg-p':t.type==='bill'?'bdg-o':'bdg-b'}">${t.type.toUpperCase()}</span></td>
+    <td><span class="bdg ${t.status==='completed'?'bdg-g':t.status==='failed'?'bdg-r':t.status==='flagged'?'bdg-o':'bdg-n'}">${t.status==='completed'?'✓ Done':t.status==='flagged'?'🚨 Flagged':t.status}</span></td>
+    <td><span class="mono">${t.date}</span></td>
+    <td onclick="event.stopPropagation()"><button class="btn btn-xs ${t.flagged?'btn-r':'btn-ghost'}" onclick="openTxModal('${t.ref}')">${t.flagged?'Review':'View'}</button></td>
+  </tr>`).join('');
+}
+function filterTx(f,el){
+  document.querySelectorAll('#pg-transactions .fc').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');
+  renderTx(f);
+}
+
+// ══════ AML ══════
+function renderAml(filter){
+  const list=document.getElementById('amlList');
+  if(!list) return;
+  let data=AML_FLAGS;
+  if(filter!=='all') data=AML_FLAGS.filter(f=>f.sev===filter);
+  list.innerHTML=data.map(f=>`
+    <div class="flag-card ${f.sev}">
+      <div class="fic" style="background:${f.sev==='critical'?'var(--red-s)':f.sev==='high'?'var(--orange-s)':f.sev==='medium'?'var(--yellow-s)':'var(--blue-s)'}">
+        ${f.sev==='critical'?'🚨':f.sev==='high'?'⚠️':f.sev==='medium'?'📋':'ℹ️'}
+      </div>
+      <div class="fmeta">
+        <div style="display:flex;align-items:center;gap:7px;margin-bottom:4px">
+          <div class="ftitle">${f.user}</div>
+          <span class="bdg ${f.sev==='critical'?'bdg-r':f.sev==='high'?'bdg-o':f.sev==='medium'?'bdg-y':'bdg-b'}">${f.sev.toUpperCase()}</span>
+          <span class="bdg bdg-n">${f.type.replace(/_/g,' ').toUpperCase()}</span>
+        </div>
+        <div class="fdesc">${f.desc}</div>
+        <div class="ffoot">
+          <span>🕐 ${f.time}</span>
+          ${f.txRef!=='N/A'?`<span>📄 ${f.txRef}</span>`:''}
+          ${f.amount!=='N/A'?`<span>💰 ${f.amount}</span>`:''}
+        </div>
+      </div>
+      <div class="factions">
+        <button class="btn btn-xs btn-ghost" onclick="investigateFlag('${f.id}','${f.user}')">Investigate</button>
+        ${f.sev==='critical'||f.sev==='high'?`<button class="btn btn-xs btn-r" onclick="fileSTR('${f.id}','${f.user}')">File STR</button>`:
+        `<button class="btn btn-xs btn-g" onclick="resolveFlag('${f.id}','${f.user}')">Resolve</button>`}
+      </div>
+    </div>`).join('');
+}
+function filterAml(f,el){
+  document.querySelectorAll('#pg-aml .fc').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');
+  renderAml(f);
+}
+
+// ══════ LOANS ══════
+function renderLoans(){
+  const tbody=document.getElementById('loansBody');
+  if(!tbody) return;
+  const typeMap={quick:'Quick Loan',salary_advance:'Salary Advance',business:'Business Loan'};
+  tbody.innerHTML=LOANS.map(l=>`<tr>
+    <td><b>${l.user}</b></td>
+    <td><span class="bdg ${l.type==='business'?'bdg-p':l.type==='salary_advance'?'bdg-b':'bdg-n'}">${typeMap[l.type]||l.type}</span></td>
+    <td><b>₦${Number(l.amount).toLocaleString()}</b></td>
+    <td>${l.out===0?'<span class="bdg bdg-g">Fully Paid</span>':`<b style="color:var(--orange)">₦${Number(l.out).toLocaleString()}</b>`}</td>
+    <td><span class="mono">${l.rate}</span></td>
+    <td><span class="mono">${l.due}</span></td>
+    <td><span class="bdg ${l.status==='active'?'bdg-g':l.status==='paid'?'bdg-b':l.status==='overdue'?'bdg-r':l.status==='pending'?'bdg-o':'bdg-n'}">${l.status==='active'?'● Active':l.status==='paid'?'✓ Paid':l.status==='overdue'?'⚠ Overdue':l.status==='pending'?'⏳ Pending':l.status}</span></td>
+    <td onclick="event.stopPropagation()"><div style="display:flex;gap:4px">
+      <button class="btn btn-xs btn-ghost" onclick="toast('📋','Loan details opened')">View</button>
+      ${l.status==='pending'?`<button class="btn btn-xs btn-g" onclick="approveLoan('${l.user}')">Approve</button><button class="btn btn-xs btn-r" onclick="toast('❌','Loan rejected — user notified')">Reject</button>`:''}
+    </div></td>
+  </tr>`).join('');
+}
+
+// ══════ DISPUTES ══════
+function renderDisputes(){
+  const tbody=document.getElementById('disputesBody');
+  if(!tbody) return;
+  tbody.innerHTML=DISPUTES.map(d=>`<tr>
+    <td><span class="mono" style="color:var(--blue)">${d.ticket}</span></td>
+    <td><b>${d.user}</b></td>
+    <td>${d.issue}</td>
+    <td><b>${d.amount}</b></td>
+    <td><span class="bdg ${d.status==='open'?'bdg-o':d.status==='under_review'?'bdg-b':d.status==='resolved'?'bdg-g':'bdg-r'}">${d.status==='open'?'Open':d.status==='under_review'?'Under Review':d.status==='resolved'?'✓ Resolved':'Rejected'}</span></td>
+    <td><span class="mono">${d.opened}</span></td>
+    <td onclick="event.stopPropagation()"><div style="display:flex;gap:4px">
+      <button class="btn btn-xs btn-ghost" onclick="toast('📋','Dispute ${d.ticket} opened')">Review</button>
+      ${d.status==='open'||d.status==='under_review'?`<button class="btn btn-xs btn-g" onclick="resolveDispute('${d.ticket}')">Resolve</button>`:''}
+    </div></td>
+  </tr>`).join('');
+}
+
+// ══════ ANALYTICS ══════
+function renderAnalytics(){
+  const feats=[{n:'Money Transfer',v:42},{n:'Bill Payment',v:28},{n:'Savings',v:12},{n:'NFC Pay',v:8},{n:'Card Management',v:5},{n:'Loans',v:5}];
+  const acqs=[{n:'Referral',v:38},{n:'App Store',v:31},{n:'Social Media',v:18},{n:'Word of Mouth',v:9},{n:'Web',v:4}];
+  const bills=[{n:'Airtime',v:34},{n:'Data',v:28},{n:'Electricity',v:22},{n:'DSTV/Cable',v:10},{n:'Water',v:6}];
+  const txSplit=[{n:'Sendly-to-Sendly',v:55,c:'var(--blue)'},{n:'NIP Interbank',v:32,c:'var(--purple)'},{n:'Bill Payments',v:13,c:'var(--orange)'}];
+  const kycFunnel=[{n:'Signups',v:12438,w:100},{n:'Tier 1 Verified',v:11205,w:90},{n:'Tier 2',v:3840,w:31},{n:'Tier 3',v:620,w:5}];
+
+  function barList(id, data, color='var(--blue)'){
+    const el=document.getElementById(id);
+    if(!el) return;
+    const mx=Math.max(...data.map(d=>d.v));
+    el.innerHTML=data.map(d=>`
+      <div style="margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span style="color:var(--text2)">${d.n}</span><span style="font-weight:700;color:var(--text)">${d.v}%</span></div>
+        <div class="pbar" style="height:6px"><div class="pfill" style="width:${Math.round(d.v/mx*100)}%;background:${d.c||color}"></div></div>
+      </div>`).join('');
+  }
+  barList('featChart', feats);
+  barList('acqChart', acqs, 'var(--green)');
+  barList('billChart', bills, 'var(--orange)');
+
+  const txEl=document.getElementById('txSplitChart');
+  if(txEl) txEl.innerHTML=txSplit.map(d=>`
+    <div style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span style="color:var(--text2)">${d.n}</span><span style="font-weight:700;color:${d.c}">${d.v}%</span></div>
+      <div class="pbar" style="height:8px"><div class="pfill" style="width:${d.v}%;background:${d.c}"></div></div>
+    </div>`).join('');
+
+  const kfEl=document.getElementById('kycFunnelChart');
+  if(kfEl) kfEl.innerHTML=kycFunnel.map((d,i)=>`
+    <div style="margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px"><span style="color:var(--text2)">${d.n}</span><span style="font-weight:700;color:var(--text)">${d.v.toLocaleString()}</span></div>
+      <div class="pbar" style="height:7px"><div class="pfill" style="width:${d.w}%;background:${i===0?'var(--blue)':i===1?'var(--green)':i===2?'var(--orange)':'var(--purple)'}"></div></div>
+    </div>`).join('');
+}
+
+// ══════ BUSINESSES ══════
+function renderBiz(){
+  const tbody=document.getElementById('bizBody');
+  if(!tbody) return;
+  tbody.innerHTML=BUSINESSES.map(b=>`<tr>
+    <td><b>${b.name}</b></td>
+    <td><b>${b.owner}</b></td>
+    <td><span class="mono">${b.cac}</span></td>
+    <td><b>${b.vol}</b></td>
+    <td><span class="bdg ${b.status==='verified'?'bdg-g':b.status==='pending'?'bdg-o':'bdg-r'}">${b.status==='verified'?'✓ Verified':b.status==='pending'?'⏳ Pending':'⚠ Suspended'}</span></td>
+    <td><span class="mono">${b.joined}</span></td>
+    <td onclick="event.stopPropagation()"><div style="display:flex;gap:4px">
+      <button class="btn btn-xs btn-ghost" onclick="toast('🏢','Business profile opened')">View</button>
+      ${b.status==='pending'?`<button class="btn btn-xs btn-g" onclick="toast('✅','${b.name} verified and approved')">Approve</button>`:''}
+    </div></td>
+  </tr>`).join('');
+}
+
+// ══════ STAFF ══════
+function renderStaff(){
+  const tbody=document.getElementById('staffBody');
+  if(!tbody) return;
+  tbody.innerHTML=STAFF.map((s,idx)=>`<tr>
+    <td><div class="urow"><div class="av ${s.av}">${s.i}</div><div><div class="uname">${s.name}</div></div></div></td>
+    <td><span class="mono" style="color:var(--blue)">${s.email}</span></td>
+    <td><span class="bdg ${s.role==='CEO'?'bdg-p':s.role==='Compliance'?'bdg-b':s.role==='Operations'?'bdg-o':'bdg-n'}">${s.role}</span></td>
+    <td style="font-size:11px;color:var(--text2)">${s.perms}</td>
+    <td><span class="mono">${s.last}</span></td>
+    <td><span class="bdg bdg-g">● Active</span></td>
+    <td onclick="event.stopPropagation()"><div style="display:flex;gap:4px">
+      <button class="btn btn-xs btn-ghost" onclick="toast('✏️','Edit staff — ${s.name}')">Edit</button>
+      ${idx>0?`<button class="btn btn-xs btn-r" onclick="toast('🔒','${s.name} account suspended')">Suspend</button>`:''}
+    </div></td>
+  </tr>`).join('');
+}
+
+// ══════ AUDIT ══════
+function renderAudit(){
+  const tbody=document.getElementById('auditBody');
+  if(!tbody) return;
+  const actionColors={kyc_approved:'bdg-g',kyc_rejected:'bdg-r',tx_reversed:'bdg-o',config_updated:'bdg-p',user_frozen:'bdg-r',dispute_resolved:'bdg-g'};
+  tbody.innerHTML=AUDIT_LOG.map(a=>`<tr>
+    <td><b>${a.admin}</b></td>
+    <td><span class="bdg ${actionColors[a.action]||'bdg-n'}">${a.action.replace(/_/g,' ')}</span></td>
+    <td style="color:var(--text2)">${a.target}</td>
+    <td style="font-size:12px;color:var(--text2);max-width:200px">${a.detail}</td>
+    <td><span class="mono">${a.ip}</span></td>
+    <td><span class="mono">${a.time}</span></td>
+  </tr>`).join('');
+}
+
+// ══════ CONFIG ══════
+function renderConfig(){
+  const sys=document.getElementById('sysStatus');
+  if(!sys) return;
+  const services=[
+    {n:'NIBSS / NIP',sub:'Interbank rails',s:'operational'},
+    {n:'Flutterwave',sub:'Card processing',s:'operational'},
+    {n:'VTpass',sub:'Bill payments',s:'operational'},
+    {n:'Dojah KYC',sub:'BVN / NIN verify',s:'degraded'},
+    {n:'Termii SMS',sub:'OTP delivery',s:'operational'},
+    {n:'Firebase Push',sub:'Notifications',s:'operational'},
+  ];
+  sys.innerHTML=services.map(sv=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 12px;background:var(--surface);border-radius:var(--rs);border:1px solid var(--border)">
+      <div><div style="font-size:13px;font-weight:600">${sv.n}</div><div style="font-size:10px;color:var(--text3)">${sv.sub}</div></div>
+      <span class="bdg ${sv.s==='operational'?'bdg-g':'bdg-o'}">${sv.s==='operational'?'● Operational':'⚠ Degraded'}</span>
+    </div>`).join('');
+}
+
+// ══════ MODALS ══════
+function openUserModal(id){
+  const u=USERS.find(x=>x.id===id);
+  if(!u) return;
+  document.getElementById('umTitle').textContent=u.name;
+  document.getElementById('umBody').innerHTML=`
+    <div style="display:flex;align-items:center;gap:14px;padding:16px;background:var(--surface);border-radius:var(--rs);border:1px solid var(--border);margin-bottom:16px">
+      <div class="av ${u.av}" style="width:52px;height:52px;font-size:20px;border-radius:14px">${u.i}</div>
+      <div>
+        <div style="font-family:'Syne',sans-serif;font-size:17px;font-weight:800">${u.name}</div>
+        <div style="font-size:12px;color:var(--text3);margin-top:2px">${u.sid} · ${u.email}</div>
+        <div style="display:flex;gap:6px;margin-top:7px">
+          <span class="bdg ${u.tier==='3'?'bdg-p':u.tier==='2'?'bdg-b':'bdg-n'}">Tier ${u.tier}</span>
+          <span class="bdg ${u.status==='active'?'bdg-g':u.status==='frozen'?'bdg-b':'bdg-r'}">${u.status}</span>
+        </div>
+      </div>
+    </div>
+    <div style="background:var(--surface);border-radius:var(--rs);border:1px solid var(--border);padding:0 12px;margin-bottom:14px">
+      <div class="info-row"><span class="lbl">Phone</span><span class="val">${u.phone}</span></div>
+      <div class="info-row"><span class="lbl">Balance</span><span class="val" style="color:var(--green)">₦${Number(u.balance).toLocaleString()}</span></div>
+      <div class="info-row"><span class="lbl">Total Transactions</span><span class="val">${u.txs}</span></div>
+      <div class="info-row"><span class="lbl">KYC Tier</span><span class="val">Tier ${u.tier}</span></div>
+      <div class="info-row"><span class="lbl">Account Status</span><span class="val">${u.status}</span></div>
+      <div class="info-row"><span class="lbl">Joined</span><span class="val">${u.joined}</span></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--rs);padding:12px;text-align:center">
+        <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--blue)">${u.txs}</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:2px">Transactions</div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--rs);padding:12px;text-align:center">
+        <div style="font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--green)">₦${(Number(u.balance)/1000).toFixed(0)}k</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:2px">Wallet Balance</div>
+      </div>
+    </div>`;
+  document.getElementById('umFoot').innerHTML=`
+    <button class="btn btn-ghost" onclick="closeModal('userModal')">Close</button>
+    <button class="btn btn-o" onclick="closeModal('userModal');toast('📩','Message sent to ${u.name}')">Send Message</button>
+    ${u.status==='active'?`<button class="btn btn-r" onclick="closeModal('userModal');freezeUser('${u.id}','${u.name}')">🔒 Freeze Account</button>`:
+    `<button class="btn btn-g" onclick="closeModal('userModal');unfreezeUser('${u.id}','${u.name}')">Unfreeze Account</button>`}`;
+  openModal('userModal');
+}
+
+function openTxModal(ref){
+  const t=TRANSACTIONS.find(x=>x.ref===ref)||{ref,from:'Unknown',to:'Unknown',amount:0,type:'nip',status:'unknown',date:'–',flagged:false};
+  document.getElementById('txmBody').innerHTML=`
+    <div style="background:${t.status==='completed'?'var(--green-s)':t.status==='flagged'?'var(--red-s)':'var(--orange-s)'};border:1px solid ${t.status==='completed'?'rgba(0,196,140,.2)':t.status==='flagged'?'rgba(255,59,92,.2)':'rgba(255,149,0,.2)'};border-radius:var(--rs);padding:14px;text-align:center;margin-bottom:16px">
+      <div style="font-size:28px;margin-bottom:6px">${t.status==='completed'?'✅':t.status==='flagged'?'🚨':'⚠️'}</div>
+      <div style="font-family:'Syne',sans-serif;font-size:24px;font-weight:900;color:var(--text)">₦${Number(t.amount).toLocaleString()}</div>
+      <div style="font-size:12px;color:var(--text2);margin-top:4px">${t.from} → ${t.to}</div>
+    </div>
+    <div style="background:var(--surface);border-radius:var(--rs);border:1px solid var(--border);padding:0 12px">
+      <div class="info-row"><span class="lbl">Reference</span><span class="val" style="font-family:'DM Mono',monospace;color:var(--blue);font-size:11px">${t.ref}</span></div>
+      <div class="info-row"><span class="lbl">Type</span><span class="val">${t.type.toUpperCase()}</span></div>
+      <div class="info-row"><span class="lbl">Status</span><span class="val"><span class="bdg ${t.status==='completed'?'bdg-g':t.status==='flagged'?'bdg-r':'bdg-o'}">${t.status}</span></span></div>
+      <div class="info-row"><span class="lbl">Date & Time</span><span class="val">${t.date}</span></div>
+      <div class="info-row"><span class="lbl">AML Flagged</span><span class="val">${t.flagged?'<span class="bdg bdg-r">🚨 YES — Review Required</span>':'<span class="bdg bdg-g">✓ Clean</span>'}</span></div>
+    </div>
+    ${t.flagged?`<div style="background:var(--red-s);border:1px solid rgba(255,59,92,.2);border-radius:var(--rs);padding:12px;margin-top:12px;font-size:12px;color:var(--red)">
+      ⚠️ This transaction has been flagged for AML review. Review before approving any reversal.
+    </div>`:''}`;
+  openModal('txModal');
+}
+
+function openModal(id){ document.getElementById(id).classList.add('on'); }
+function closeModal(id){ document.getElementById(id).classList.remove('on'); }
+
+// ══════ ACTIONS ══════
+function freezeUser(id,name){
+  const u=USERS.find(x=>x.id===id);
+  if(u) u.status='frozen';
+  toast('🔒',`${name} account frozen`);
+  renderUsers('all');
+}
+function unfreezeUser(id,name){
+  const u=USERS.find(x=>x.id===id);
+  if(u) u.status='active';
+  toast('✅',`${name} account reinstated`);
+  renderUsers('all');
+}
+function approveKYC(id,name,tier){
+  toast('✅',`KYC approved for ${name} — Tier ${tier} unlocked`);
+  const idx=KYC_QUEUE.findIndex(k=>k.id===id);
+  if(idx!==-1){ KYC_QUEUE.splice(idx,1); renderKYC(); }
+}
+function rejectKYC(id,name){
+  toast('❌',`KYC rejected for ${name} — user notified`);
+  const idx=KYC_QUEUE.findIndex(k=>k.id===id);
+  if(idx!==-1){ KYC_QUEUE.splice(idx,1); renderKYC(); }
+}
+function requestDocs(id,name){ toast('📋',`Additional documents requested from ${name}`); }
+function investigateFlag(id,user){ toast('🔍',`Investigation opened for ${user}`); }
+function fileSTR(id,user){ toast('📋',`STR filed for ${user} — NFIU ref generated`); }
+function resolveFlag(id,user){
+  toast('✅',`AML flag resolved for ${user}`);
+  const idx=AML_FLAGS.findIndex(f=>f.id===id);
+  if(idx!==-1){ AML_FLAGS.splice(idx,1); renderAml('all'); }
+}
+function reverseTransaction(){ closeModal('txModal'); toast('🔁','Transaction reversal initiated — pending NIBSS confirmation'); }
+function approveLoan(user){ toast('✅',`Loan approved for ${user} — disbursement initiated`); renderLoans(); }
+function resolveDispute(ticket){ toast('✅',`Dispute ${ticket} resolved — user notified`); }
+function createStaff(){
+  const n=document.getElementById('sName').value.trim();
+  const e=document.getElementById('sEmail').value.trim();
+  if(!n||!e){ toast('⚠️','Name and email required'); return; }
+  toast('✅',`Staff account created for ${n}`);
+  closeModal('staffModal');
+  STAFF.push({name:n,email:e,role:document.getElementById('sRole').value,perms:'Assigned',last:'Just now',status:'active',av:'av-b',i:n[0]});
+  renderStaff();
+}
+
+// ══════ FILTER CHIPS (generic) ══════
+function filterChips(el, cls){
+  document.querySelectorAll('.'+cls).forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');
+}
+
+// ══════ GLOBAL SEARCH ══════
+function globalSearch(q){
+  if(!q) return;
+  q=q.toLowerCase();
+  const found=USERS.find(u=>u.name.toLowerCase().includes(q)||u.phone.includes(q)||u.sid.toLowerCase().includes(q));
+  if(found){ openUserModal(found.id); document.getElementById('globalSearchInput').value=''; }
+}
+
+// ══════ TOAST ══════
+function toast(icon,msg){
+  const wrap=document.getElementById('toast-wrap');
+  const el=document.createElement('div');
+  el.className='toast';
+  el.innerHTML=`<span style="font-size:16px">${icon}</span><span>${msg}</span>`;
+  wrap.appendChild(el);
+  setTimeout(()=>{el.style.opacity='0';el.style.transform='translateX(16px)';el.style.transition='all .3s';setTimeout(()=>el.remove(),350);},3000);
+}
+
+// ══════ GIFT CARDS ══════
+const GC_TRADES=[
+  {ref:'GC-2026022301',user:'Emmanuel A.',card:'Amazon USD',amount:100,rate:1568,payout:156800,risk:12,status:'completed',date:'Today 14:22'},
+  {ref:'GC-2026022302',user:'Solomon T.',card:'Steam USD',amount:200,rate:1421,payout:284200,risk:42,status:'manual_review',date:'Today 11:05'},
+  {ref:'GC-2026022303',user:'Tunde B.',card:'iTunes USD',amount:500,rate:1470,payout:735000,risk:78,status:'flagged',date:'Today 09:33'},
+  {ref:'GC-2026022304',user:'Miriam U.',card:'Google Play USD',amount:50,rate:1488,payout:74400,risk:8,status:'completed',date:'Today 08:11'},
+  {ref:'GC-2026222205',user:'Ngozi K.',card:'Vanilla Visa USD',amount:25,rate:1322,payout:33050,risk:15,status:'completed',date:'Yesterday 19:44'},
+  {ref:'GC-2026022306',user:'David O.',card:'Amazon USD',amount:150,rate:1568,payout:235200,risk:61,status:'manual_review',date:'Yesterday 16:20'},
+  {ref:'GC-2026022307',user:'Chiamaka N.',card:'eBay USD',amount:75,rate:1448,payout:108600,risk:5,status:'completed',date:'Yesterday 14:07'},
+  {ref:'GC-2026022308',user:'Aisha M.',card:'Xbox USD',amount:60,rate:1459,payout:87540,risk:82,status:'flagged',date:'Yesterday 11:00'},
+];
+const GC_REVIEW=[
+  {ref:'GC-2026022302',user:'Solomon T.',phone:'09011223344',card:'Steam USD',amount:200,payout:284200,risk:42,submitted:'Today 11:05'},
+  {ref:'GC-2026022306',user:'David O.',phone:'07064738291',card:'Amazon USD',amount:150,payout:235200,risk:61,submitted:'Yesterday 16:20'},
+  {ref:'GC-2026022309',user:'Ola Adeyinka',phone:'08122334455',card:'iTunes USD',amount:300,payout:441000,risk:55,submitted:'Yesterday 09:45'},
+];
+const GC_TOP_CARDS=[
+  {card:'Amazon',logo:'🛍️',trades:18,volume:2840000},
+  {card:'iTunes',logo:'🍎',trades:11,volume:1620000},
+  {card:'Steam',logo:'🎮',trades:8,volume:1140000},
+  {card:'Google Play',logo:'▶️',trades:6,volume:892000},
+  {card:'Vanilla Visa',logo:'💳',trades:4,volume:530000},
+];
+
+function renderGiftCards(){
+  // Top cards chart
+  const tcEl=document.getElementById('gcTopCards');
+  if(tcEl){
+    const mx=Math.max(...GC_TOP_CARDS.map(c=>c.volume));
+    tcEl.innerHTML=GC_TOP_CARDS.map(c=>`
+      <div style="margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:4px">
+          <span style="display:flex;align-items:center;gap:6px"><span style="font-size:16px">${c.logo}</span><span style="color:var(--text2)">${c.card}</span></span>
+          <span style="font-weight:700;color:var(--purple)">₦${(c.volume/100).toLocaleString()}</span>
+        </div>
+        <div class="pbar"><div class="pfill" style="width:${Math.round(c.volume/mx*100)}%;background:var(--purple)"></div></div>
+      </div>`).join('');
+  }
+
+  // Review queue
+  const qEl=document.getElementById('gcReviewQueue');
+  if(qEl) qEl.innerHTML=GC_REVIEW.map(r=>`<tr>
+    <td><span class="mono" style="color:var(--purple)">${r.ref}</span></td>
+    <td><b>${r.user}</b><div class="usub">${r.phone}</div></td>
+    <td><b>${r.card}</b></td>
+    <td><b>$${r.amount}</b></td>
+    <td><b style="color:var(--green)">₦${(r.payout/100).toLocaleString()}</b></td>
+    <td>
+      <div style="display:flex;align-items:center;gap:5px">
+        <span style="font-weight:800;font-size:13px;color:${r.risk>=50?'var(--orange)':'var(--green)'}">${r.risk}</span>
+        <div class="pbar" style="width:40px"><div class="pfill" style="width:${r.risk}%;background:${r.risk>=75?'var(--red)':r.risk>=50?'var(--orange)':'var(--green)'}"></div></div>
+      </div>
+    </td>
+    <td><span class="mono">${r.submitted}</span></td>
+    <td onclick="event.stopPropagation()"><div style="display:flex;gap:4px">
+      <button class="btn btn-xs btn-g" onclick="approveGcTrade('${r.ref}','${r.user}')">✓ Approve</button>
+      <button class="btn btn-xs btn-r" onclick="rejectGcTrade('${r.ref}','${r.user}')">✕ Reject</button>
+    </div></td>
+  </tr>`).join('');
+
+  // All trades
+  const tEl=document.getElementById('gcTradesBody');
+  if(tEl) tEl.innerHTML=GC_TRADES.map(t=>`<tr onclick="viewGcTrade('${t.ref}')">
+    <td><span class="mono" style="color:var(--purple)">${t.ref}</span></td>
+    <td><b>${t.user}</b></td>
+    <td>${t.card}</td>
+    <td><b>$${t.amount}</b></td>
+    <td><span class="mono">₦${t.rate.toLocaleString()}</span></td>
+    <td><b>₦${(t.payout/100).toLocaleString()}</b></td>
+    <td>
+      <span style="font-size:12px;font-weight:800;color:${t.risk>=75?'var(--red)':t.risk>=40?'var(--orange)':'var(--green)'}">${t.risk}</span>
+    </td>
+    <td><span class="bdg ${t.status==='completed'?'bdg-g':t.status==='flagged'?'bdg-r':t.status==='manual_review'?'bdg-o':t.status==='pending'?'bdg-b':'bdg-n'}">${t.status==='completed'?'✓ Done':t.status==='flagged'?'🚨 Flagged':t.status==='manual_review'?'⏳ Review':t.status==='pending'?'⏳ Pending':'✕ Failed'}</span></td>
+    <td><span class="mono">${t.date}</span></td>
+    <td onclick="event.stopPropagation()"><div style="display:flex;gap:4px">
+      <button class="btn btn-xs btn-ghost" onclick="viewGcTrade('${t.ref}')">View</button>
+      ${t.status==='flagged'?`<button class="btn btn-xs btn-r" onclick="blockGcUser('${t.user}')">Block User</button>`:''}
+    </div></td>
+  </tr>`).join('');
+}
+
+function approveGcTrade(ref,user){
+  toast('✅',`Trade ${ref} approved — payout initiated for ${user}`);
+  const idx=GC_REVIEW.findIndex(r=>r.ref===ref);
+  if(idx!==-1) GC_REVIEW.splice(idx,1);
+  const t=GC_TRADES.find(t=>t.ref===ref);
+  if(t) t.status='completed';
+  renderGiftCards();
+}
+function rejectGcTrade(ref,user){
+  toast('❌',`Trade ${ref} rejected — ${user} notified`);
+  const idx=GC_REVIEW.findIndex(r=>r.ref===ref);
+  if(idx!==-1) GC_REVIEW.splice(idx,1);
+  const t=GC_TRADES.find(t=>t.ref===ref);
+  if(t) t.status='failed';
+  renderGiftCards();
+}
+function viewGcTrade(ref){
+  const t=GC_TRADES.find(x=>x.ref===ref);
+  if(!t) return;
+  toast('📋',`Viewing trade: ${ref}`);
+}
+function blockGcUser(user){ toast('🔒',`${user} blocked from gift card trading`); }
+function saveGcMargin(){
+  const v=parseFloat(document.getElementById('gcMarginSlider').value).toFixed(1);
+  toast('✅',`Gift card margin updated to ${v}%`);
+}
+
+// ══════ INIT ══════
+renderDash();
+</script>
+</body>
+</html>

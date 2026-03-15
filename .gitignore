@@ -1,0 +1,35 @@
+# Node
+node_modules/
+.env
+.env.*
+*.log
+npm-debug.log*
+dist/
+build/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Database dumps
+*.sql
+
+# VSCode
+.vscode/
+
+# Python
+__pycache__/
+*.pyc
+
+# Mobile
+*.apk
+*.ipa
+
+# Misc
+*.swp
+*.swo
+
+# Ignore frontend build outputs
+01_frontend/dist/
+02_admin/dist/
+05_mobile/build/
