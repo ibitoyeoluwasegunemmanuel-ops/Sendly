@@ -10,10 +10,10 @@ const path     = require('path');
 const crypto   = require('crypto');
 const router   = express.Router();
 
-const gc = require('../services/giftcard.service');
-const { authenticateUser }   = require('../middleware/auth');
-const { authenticateAdmin, requirePermission } = require('../middleware/adminAuth');
-const { uploadToStorage }    = require('../services/storage.service'); // S3/GCS
+const gc = require('../services/giftcard');
+const { authenticate }   = require('../middleware/auth');
+const { authenticateAdmin, requirePermission } = require('../middleware/auth');
+const { uploadToStorage }    = require('../services/storage'); // S3/GCS
 const { rateLimit }          = require('express-rate-limit');
 
 // ─────────────────────────────────────────────────────────
@@ -50,14 +50,14 @@ const upload = multer({
 });
 
 // ─────────────────────────────────────────────────────────
-// USER ROUTES  (all require authenticateUser)
+// USER ROUTES  (all require authenticate)
 // ─────────────────────────────────────────────────────────
 
 /**
  * GET /api/v1/giftcards/cards
  * Returns list of supported gift card types
  */
-router.get('/cards', authenticateUser, async (req, res) => {
+router.get('/cards', authenticate, async (req, res) => {
   try {
     const result = await gc.getSupportedCards();
     res.json(result);
@@ -70,7 +70,7 @@ router.get('/cards', authenticateUser, async (req, res) => {
  * GET /api/v1/giftcards/rates?card_type=amazon-us&currency=USD
  * Returns live exchange rate for a specific card+currency
  */
-router.get('/rates', authenticateUser, async (req, res) => {
+router.get('/rates', authenticate, async (req, res) => {
   try {
     const { card_type, currency } = req.query;
     if (!card_type || !currency) {
@@ -87,7 +87,7 @@ router.get('/rates', authenticateUser, async (req, res) => {
  * GET /api/v1/giftcards/rates/all
  * Returns rates for all supported cards (for rates tab)
  */
-router.get('/rates/all', authenticateUser, async (req, res) => {
+router.get('/rates/all', authenticate, async (req, res) => {
   try {
     const { cards } = await gc.getSupportedCards();
     const rates = await Promise.allSettled(
@@ -113,7 +113,7 @@ router.get('/rates/all', authenticateUser, async (req, res) => {
  * GET /api/v1/giftcards/eligibility
  * Checks whether current user can access gift card trading
  */
-router.get('/eligibility', authenticateUser, async (req, res) => {
+router.get('/eligibility', authenticate, async (req, res) => {
   try {
     const result = await gc.checkUserEligibility(req.user.id);
     res.json(result);
@@ -129,7 +129,7 @@ router.get('/eligibility', authenticateUser, async (req, res) => {
  *   card_type, card_amount, currency, card_code (optional)
  *   card_image (file)
  */
-router.post('/verify', authenticateUser, verifyLimiter, upload.single('card_image'), async (req, res) => {
+router.post('/verify', authenticate, verifyLimiter, upload.single('card_image'), async (req, res) => {
   try {
     const { card_type, card_amount, currency, card_code, device_fingerprint } = req.body;
 
@@ -179,7 +179,7 @@ router.post('/verify', authenticateUser, verifyLimiter, upload.single('card_imag
  * Body: { card_type, card_amount, currency, rate, payout_amount_kobo, risk_score,
  *         provider_verification_id, requires_manual_review, device_fingerprint }
  */
-router.post('/trade', authenticateUser, tradeLimiter, async (req, res) => {
+router.post('/trade', authenticate, tradeLimiter, async (req, res) => {
   try {
     const {
       card_type, card_amount, currency, rate, payout_amount_kobo,
@@ -218,7 +218,7 @@ router.post('/trade', authenticateUser, tradeLimiter, async (req, res) => {
  * POST /api/v1/giftcards/trade/:tradeId/confirm
  * Step 4: Call provider to execute confirmed trade
  */
-router.post('/trade/:tradeId/confirm', authenticateUser, async (req, res) => {
+router.post('/trade/:tradeId/confirm', authenticate, async (req, res) => {
   try {
     const result = await gc.confirmTrade(req.params.tradeId);
     res.json(result);
@@ -232,7 +232,7 @@ router.post('/trade/:tradeId/confirm', authenticateUser, async (req, res) => {
  * GET /api/v1/giftcards/history
  * Returns paginated trade history for the current user
  */
-router.get('/history', authenticateUser, async (req, res) => {
+router.get('/history', authenticate, async (req, res) => {
   try {
     const { page = 1, limit = 20, status } = req.query;
     const offset = (parseInt(page) - 1) * parseInt(limit);

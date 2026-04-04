@@ -78,3 +78,46 @@ router.get('/flags', authenticateAdmin, async (req, res) => {
 });
 
 module.exports = router;
+
+// POST /api/admin/broadcast — send push notification to users
+router.post('/broadcast', authenticateAdmin, async (req, res) => {
+  try {
+    const { title, body, target, route, schedule, send_at } = req.body;
+    if (!title || !body) return res.status(400).json({ success: false, error: 'Title and body required' });
+
+    const push = require('../services/push');
+    const { query } = require('../config/database');
+
+    // Build user query based on target
+    let sql = `SELECT id, fcm_token FROM users WHERE fcm_token IS NOT NULL`;
+    if (target === 'tier1')    sql += ` AND kyc_tier = 1`;
+    else if (target === 'tier2') sql += ` AND kyc_tier >= 2`;
+    else if (target === 'tier3') sql += ` AND kyc_tier = 3`;
+    else if (target === 'inactive') sql += ` AND last_login < NOW() - INTERVAL '30 days'`;
+    else if (target === 'new')  sql += ` AND created_at >= NOW() - INTERVAL '7 days'`;
+    else if (target === 'biz')  sql += ` AND account_type = 'business'`;
+
+    const users = await query(sql);
+    const notification = { title, body, data: { route: route || '/home' } };
+
+    let sent = 0;
+    // Send in batches of 500
+    for (const user of users.rows) {
+      if (user.fcm_token) {
+        await push.sendPush(user.fcm_token, notification).catch(() => {});
+        sent++;
+      }
+    }
+
+    // Log the broadcast
+    await query(
+      `INSERT INTO broadcast_logs (admin_id, title, body, target, route, sent_count, created_at)
+       VALUES ($1,$2,$3,$4,$5,$6,NOW())`,
+      [req.admin.id, title, body, target || 'all', route, sent]
+    ).catch(() => {});
+
+    res.json({ success: true, data: { sent, total: users.rows.length } });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});

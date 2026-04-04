@@ -1,0 +1,52 @@
+version: '3.9'
+
+services:
+  api:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+      DATABASE_URL: postgresql://sendly:sendly@postgres:5432/sendly
+      REDIS_URL: redis://redis:6379
+    env_file: .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    volumes:
+      - ./src:/app/src   # hot reload in dev
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: sendly
+      POSTGRES_PASSWORD: sendly
+      POSTGRES_DB: sendly
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./migrations/001_schema.sql:/docker-entrypoint-initdb.d/001.sql
+      - ./migrations/002_sessions_biometric_giftcards.sql:/docker-entrypoint-initdb.d/002.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sendly"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
