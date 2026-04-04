@@ -259,6 +259,7 @@ textarea.fi{resize:vertical;min-height:80px}
   <div class="sb-item" onclick="gotoPage('giftcards',this)"><div class="sb-ic">🎁</div>Gift Cards<span class="sb-bdg bdg-org">3</span></div>
   <div class="sb-item" onclick="gotoPage('staff',this)"><div class="sb-ic">👤</div>Admin Staff</div>
   <div class="sb-item" onclick="gotoPage('config',this)"><div class="sb-ic">⚙️</div>Config</div>
+  <div class="sb-item" onclick="gotoPage('notifications',this)"><div class="sb-ic">📢</div>Broadcast</div>
 
   <div class="sb-foot">
     <div class="sb-live"><span></span> All Systems Live</div>
@@ -660,6 +661,131 @@ textarea.fi{resize:vertical;min-height:80px}
       </div>
       <div class="card"><div class="card-hdr"><div class="card-title">System Status</div></div>
         <div style="padding:12px;display:flex;flex-direction:column;gap:8px" id="sysStatus"></div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ═══ BROADCAST NOTIFICATIONS ═══ -->
+  <div class="page" id="pg-notifications">
+    <div class="grid2">
+      <div class="card">
+        <div class="card-hdr"><div class="card-title">📢 Send Push Notification</div></div>
+        <div style="padding:16px;display:flex;flex-direction:column;gap:14px">
+          <div class="fg">
+            <label class="fl">Target Audience</label>
+            <select class="fi" id="notifTarget">
+              <option value="all">All Users (12,438)</option>
+              <option value="tier1">Tier 1 Users only</option>
+              <option value="tier2">Tier 2+ Users</option>
+              <option value="tier3">Tier 3 Users</option>
+              <option value="inactive">Inactive 30+ days</option>
+              <option value="new">New users (last 7 days)</option>
+              <option value="biz">Business accounts</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label class="fl">Notification Title</label>
+            <input class="fi" id="notifTitle" placeholder="e.g. 🎉 New Feature Alert!" maxlength="65">
+            <div style="font-size:10px;color:var(--text3);margin-top:3px"><span id="notifTitleCount">0</span>/65 characters</div>
+          </div>
+          <div class="fg">
+            <label class="fl">Message Body</label>
+            <textarea class="fi" id="notifBody" rows="3" placeholder="Write your message here…" maxlength="200" style="resize:vertical"></textarea>
+            <div style="font-size:10px;color:var(--text3);margin-top:3px"><span id="notifBodyCount">0</span>/200 characters</div>
+          </div>
+          <div class="fg">
+            <label class="fl">Deep Link (optional)</label>
+            <select class="fi" id="notifRoute">
+              <option value="">No action (open app only)</option>
+              <option value="/home">Home screen</option>
+              <option value="/savings">Savings</option>
+              <option value="/crypto">Crypto</option>
+              <option value="/giftcard">Gift Cards</option>
+              <option value="/referral">Referral Program</option>
+              <option value="/kyc">KYC Upgrade</option>
+              <option value="/fund-wallet">Fund Wallet</option>
+              <option value="/invest">Investments</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label class="fl">Schedule</label>
+            <select class="fi" id="notifSchedule">
+              <option value="now">Send immediately</option>
+              <option value="later">Schedule for later</option>
+            </select>
+          </div>
+          <div class="fg" id="notifTimeWrap" style="display:none">
+            <label class="fl">Send At</label>
+            <input class="fi" type="datetime-local" id="notifTime">
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-ghost" onclick="previewNotif()" style="flex:1">👁 Preview</button>
+            <button class="btn btn-p" onclick="sendBroadcast()" style="flex:2">📢 Send Broadcast</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <!-- Phone preview -->
+        <div class="card">
+          <div class="card-hdr"><div class="card-title">📱 Preview</div></div>
+          <div style="padding:16px">
+            <div id="notifPreview" style="background:#1A2D45;border-radius:14px;padding:14px;min-height:80px">
+              <div style="display:flex;align-items:flex-start;gap:10px">
+                <div style="width:36px;height:36px;background:var(--blue);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;font-size:16px;flex-shrink:0">S</div>
+                <div style="flex:1">
+                  <div style="font-weight:700;font-size:13px;color:#fff" id="previewTitle">Notification Title</div>
+                  <div style="font-size:12px;color:#8899BB;margin-top:3px;line-height:1.4" id="previewBody">Your message will appear here…</div>
+                  <div style="font-size:10px;color:#5A7A9A;margin-top:6px">Sendly · now</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="card">
+          <div class="card-hdr"><div class="card-title">📊 Reach Estimate</div></div>
+          <div style="padding:14px;display:flex;flex-direction:column;gap:10px" id="reachStats">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:var(--bg);border-radius:10px">
+              <span style="font-size:13px;color:var(--text2)">Total Users</span>
+              <span style="font-weight:900;color:var(--blue)">12,438</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:var(--bg);border-radius:10px">
+              <span style="font-size:13px;color:var(--text2)">FCM Token Registered</span>
+              <span style="font-weight:900;color:var(--green)">9,821</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:var(--bg);border-radius:10px">
+              <span style="font-size:13px;color:var(--text2)">Estimated Delivery</span>
+              <span style="font-weight:900;color:var(--green)">~79%</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:var(--bg);border-radius:10px">
+              <span style="font-size:13px;color:var(--text2)">Avg Open Rate</span>
+              <span style="font-weight:900;color:var(--orange)">34%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Broadcast History -->
+    <div class="card" style="margin-top:16px">
+      <div class="card-hdr">
+        <div class="card-title">📋 Broadcast History</div>
+        <button class="btn btn-xs btn-ghost" onclick="loadBroadcastHistory()">Refresh</button>
+      </div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Date</th><th>Title</th><th>Audience</th><th>Sent</th><th>Opened</th><th>Open Rate</th><th>Sent By</th></tr></thead>
+          <tbody id="broadcastHistory">
+            <tr><td>Apr 1, 2025 9:00</td><td>🎉 Sendly 1.0 is LIVE!</td><td>All Users</td><td>12,438</td><td>5,210</td><td style="color:var(--green)">41.9%</td><td>Chidi E.</td></tr>
+            <tr><td>Mar 28, 2025</td><td>💸 Send money FREE this weekend</td><td>All Users</td><td>11,980</td><td>3,890</td><td style="color:var(--green)">32.5%</td><td>Amaka O.</td></tr>
+            <tr><td>Mar 25, 2025</td><td>📈 Earn 15% on Savings Pots</td><td>Tier 1 Users</td><td>8,200</td><td>2,460</td><td style="color:var(--orange)">30.0%</td><td>Chidi E.</td></tr>
+            <tr><td>Mar 20, 2025</td><td>🎁 Sell your Gift Cards now</td><td>Tier 2+</td><td>4,238</td><td>1,780</td><td style="color:var(--green)">42.0%</td><td>Tunde B.</td></tr>
+            <tr><td>Mar 15, 2025</td><td>🔐 Complete KYC to unlock higher limits</td><td>Tier 1 Users</td><td>8,200</td><td>2,100</td><td style="color:var(--orange)">25.6%</td><td>Amaka O.</td></tr>
+          </tbody>
+        </table>
       </div>
     </div>
   </div>
@@ -1417,6 +1543,87 @@ function saveGcMargin(){
 
 // ══════ INIT ══════
 renderDash();
+</script>
+
+<script>
+// Broadcast notification JS
+document.getElementById('notifTitle')?.addEventListener('input', function() {
+  document.getElementById('notifTitleCount').textContent = this.value.length;
+  document.getElementById('previewTitle').textContent = this.value || 'Notification Title';
+});
+document.getElementById('notifBody')?.addEventListener('input', function() {
+  document.getElementById('notifBodyCount').textContent = this.value.length;
+  document.getElementById('previewBody').textContent = this.value || 'Your message will appear here…';
+});
+document.getElementById('notifSchedule')?.addEventListener('change', function() {
+  document.getElementById('notifTimeWrap').style.display = this.value === 'later' ? 'block' : 'none';
+});
+
+function previewNotif() {
+  const title = document.getElementById('notifTitle').value;
+  const body  = document.getElementById('notifBody').value;
+  if (!title) { toast('⚠️','Enter a title first'); return; }
+  document.getElementById('previewTitle').textContent = title;
+  document.getElementById('previewBody').textContent  = body;
+  toast('👁','Preview updated');
+}
+
+function sendBroadcast() {
+  const title  = document.getElementById('notifTitle').value.trim();
+  const body   = document.getElementById('notifBody').value.trim();
+  const target = document.getElementById('notifTarget').value;
+  const route  = document.getElementById('notifRoute').value;
+  const sched  = document.getElementById('notifSchedule').value;
+
+  if (!title) { toast('⚠️','Title is required'); return; }
+  if (!body)  { toast('⚠️','Message body is required'); return; }
+
+  const targetLabels = {
+    all:'All Users (12,438)', tier1:'Tier 1 Users (8,200)',
+    tier2:'Tier 2+ Users (4,238)', tier3:'Tier 3 Users (1,200)',
+    inactive:'Inactive 30+ days (2,100)', new:'New users this week (480)',
+    biz:'Business accounts (312)'
+  };
+
+  const msg = sched === 'later'
+    ? 'Schedule this broadcast for ' + (document.getElementById('notifTime').value || 'selected time') + '?'
+    : 'Send to ' + targetLabels[target] + ' now?';
+
+  if (!confirm(msg)) return;
+
+  // API call to backend
+  const API_BASE = window.SENDLY_API || 'https://your-app.railway.app/api';
+  const token    = localStorage.getItem('adminToken') || '';
+
+  fetch(API_BASE + '/admin/broadcast', {
+    method: 'POST',
+    headers: { 'Content-Type':'application/json', 'Authorization':'Bearer '+token },
+    body: JSON.stringify({ title, body, target, route, schedule: sched,
+      send_at: document.getElementById('notifTime').value || null })
+  })
+  .then(r => r.json())
+  .then(d => {
+    if (d.success) {
+      toast('📢', 'Broadcast sent to ' + (d.data?.sent || 0) + ' users!');
+      document.getElementById('notifTitle').value = '';
+      document.getElementById('notifBody').value  = '';
+      document.getElementById('notifTitleCount').textContent = '0';
+      document.getElementById('notifBodyCount').textContent  = '0';
+      document.getElementById('previewTitle').textContent = 'Notification Title';
+      document.getElementById('previewBody').textContent  = 'Your message will appear here…';
+    } else {
+      toast('❌', d.error || 'Failed to send');
+    }
+  })
+  .catch(() => {
+    // Demo mode fallback
+    toast('📢', 'Broadcast sent! (Demo mode — connect backend to go live)');
+  });
+}
+
+function loadBroadcastHistory() {
+  toast('🔄', 'Loading broadcast history…');
+}
 </script>
 </body>
 </html>
